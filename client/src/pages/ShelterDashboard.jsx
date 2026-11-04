@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "./ShelterDashboard.css";
+import BackButton from "../components/BackButton";
 
 function ShelterDashboard() {
   const [organization, setOrganization] = useState(null);
@@ -117,6 +118,10 @@ function ShelterDashboard() {
     return (
       <div className="shelter-dashboard-page">
         <Navbar />
+        <Link to="/" className="shelter-back-link">
+          <span className="shelter-back-arrow">←</span>
+          <span>Back to Home</span>
+        </Link>
         <p>Loading shelter dashboard...</p>
       </div>
     );
@@ -127,6 +132,10 @@ function ShelterDashboard() {
       <Navbar />
 
       <main className="shelter-dashboard-container">
+        <Link to="/" className="shelter-back-link">
+          <span className="shelter-back-arrow">←</span>
+          <span>Back to Home</span>
+        </Link>
         <div className="shelter-dashboard-header">
           <span>SHELTER DASHBOARD</span>
 

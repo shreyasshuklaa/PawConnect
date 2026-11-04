@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
+import BackButton from "../components/BackButton";
 import "./ShelterApplications.css";
 
 function ShelterApplications() {
@@ -70,8 +71,7 @@ function ShelterApplications() {
         );
       }
 
-      // Refresh applications after action
-      fetchApplications();
+      await fetchApplications();
     } catch (error) {
       setError(error.message);
     }
@@ -82,9 +82,13 @@ function ShelterApplications() {
       <Navbar />
 
       <main className="shelter-applications-container">
+        <BackButton fallback="/shelter/dashboard" />
+
         <div className="applications-header">
-          <span> SHELTER DASHBOARD</span>
+          <span>SHELTER DASHBOARD</span>
+
           <h1>Adoption Applications</h1>
+
           <p>
             Review and manage adoption applications submitted
             for your animals.
@@ -109,7 +113,7 @@ function ShelterApplications() {
           </div>
         )}
 
-        {!loading && applications.length > 0 && (
+        {!loading && !error && applications.length > 0 && (
           <div className="applications-list">
             {applications.map((application) => (
               <div
@@ -160,24 +164,20 @@ function ShelterApplications() {
                 {application.status === "pending" && (
                   <div className="application-actions">
                     <button
+                      type="button"
                       className="approve-btn"
                       onClick={() =>
-                        handleAction(
-                          application._id,
-                          "approve"
-                        )
+                        handleAction(application._id, "approve")
                       }
                     >
                       Approve
                     </button>
 
                     <button
+                      type="button"
                       className="reject-btn"
                       onClick={() =>
-                        handleAction(
-                          application._id,
-                          "reject"
-                        )
+                        handleAction(application._id, "reject")
                       }
                     >
                       Reject

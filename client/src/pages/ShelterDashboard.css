@@ -1,101 +1,190 @@
+/* =========================================
+   PAWCONNECT - SHELTER DASHBOARD
+========================================= */
+
+/* Main Page */
 .shelter-dashboard-page {
   min-height: 100vh;
   background: #f7f8fa;
 }
 
 .shelter-dashboard-container {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 55px 30px 80px;
+  padding: 36px 28px 80px;
+  box-sizing: border-box;
 }
+
+/* =========================================
+   BACK TO HOME BUTTON
+========================================= */
+
+.shelter-dashboard-container > .shelter-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 32px;
+  padding: 12px 20px;
+  border: 1px solid #e0e6ee;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #263449;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(23, 35, 60, 0.06);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.shelter-dashboard-container > .shelter-back-link:hover {
+  background: #fff0e6;
+  border-color: #f05a00;
+  color: #d94f00;
+  transform: translateX(-3px);
+  box-shadow: 0 6px 15px rgba(240, 90, 0, 0.09);
+}
+
+.shelter-back-arrow {
+  font-size: 21px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.shelter-dashboard-container > .shelter-back-link:hover
+.shelter-back-arrow {
+  transform: translateX(-3px);
+}
+
+.shelter-dashboard-container > .shelter-back-link:focus-visible {
+  outline: 3px solid rgba(240, 90, 0, 0.25);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   DASHBOARD HEADER
+========================================= */
 
 .shelter-dashboard-header {
-  margin-bottom: 40px;
+  margin: 0 0 38px;
 }
 
-.shelter-dashboard-header span {
+.shelter-dashboard-header > span {
+  display: inline-block;
+  margin-bottom: 8px;
   color: #f05a00;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
 }
 
 .shelter-dashboard-header h1 {
-  margin: 12px 0;
+  margin: 8px 0 14px;
   color: #17233c;
-  font-size: 48px;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -1px;
 }
 
 .shelter-dashboard-header p {
+  max-width: 720px;
+  margin: 0;
   color: #65738b;
-  font-size: 19px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.8;
 }
 
-/* Organization registration */
+/* =========================================
+   ORGANIZATION REGISTRATION
+========================================= */
 
 .organization-registration,
 .organization-status-card {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 850px;
-  padding: 35px;
-  margin-bottom: 35px;
+  margin: 0 0 30px;
+  padding: 34px;
   background: #ffffff;
-  border: 1px solid #e2e6ed;
+  border: 1px solid #e5e9f0;
   border-radius: 18px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8px 28px rgba(23, 35, 60, 0.045);
 }
 
 .organization-registration h2,
 .organization-status-card h2 {
-  margin-bottom: 12px;
+  margin: 0 0 12px;
   color: #17233c;
-  font-size: 28px;
+  font-size: 27px;
+  line-height: 1.4;
+  font-weight: 700;
 }
 
 .organization-registration > p {
-  margin-bottom: 28px;
+  margin: 0 0 28px;
   color: #65738b;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.7;
 }
 
+/* Registration Form Layout */
 .organization-registration form {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 23px 20px;
 }
 
 .organization-form-group {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 9px;
 }
 
 .organization-form-group label {
   color: #263449;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .organization-form-group input,
 .organization-form-group textarea {
+  box-sizing: border-box;
   width: 100%;
-  padding: 13px 15px;
-  border: 1px solid #d5dce6;
+  padding: 13px 14px;
+  border: 1px solid #d9e0e9;
   border-radius: 9px;
   background: #ffffff;
   color: #263449;
-  font-size: 15px;
+  font-family: inherit;
+  font-size: 14px;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .organization-form-group input {
-  min-height: 48px;
+  min-height: 47px;
 }
 
 .organization-form-group textarea {
   min-height: 120px;
   resize: vertical;
+  line-height: 1.6;
+}
+
+.organization-form-group input::placeholder,
+.organization-form-group textarea::placeholder {
+  color: #9aa5b5;
 }
 
 .organization-form-group input:focus,
@@ -104,71 +193,102 @@
   box-shadow: 0 0 0 3px rgba(240, 90, 0, 0.1);
 }
 
-.organization-registration form > .organization-form-group:last-of-type {
+/* Description Full Width */
+.organization-registration form
+> .organization-form-group:last-of-type {
   grid-column: 1 / -1;
 }
 
+/* Submit Button */
 .organization-registration button {
   grid-column: 1 / -1;
   justify-self: start;
-  padding: 14px 25px;
+  min-height: 48px;
+  padding: 13px 24px;
   border: none;
   border-radius: 9px;
   background: #f05a00;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.organization-registration button:hover {
+.organization-registration button:hover:not(:disabled) {
   background: #d94f00;
   transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(240, 90, 0, 0.18);
+}
+
+.organization-registration button:focus-visible {
+  outline: 3px solid rgba(240, 90, 0, 0.3);
+  outline-offset: 3px;
 }
 
 .organization-registration button:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: not-allowed;
-  transform: none;
 }
 
-/* Status messages */
+/* =========================================
+   ERROR AND SUCCESS MESSAGES
+========================================= */
 
 .organization-error,
 .organization-success {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 850px;
-  margin-bottom: 22px;
+  margin: 0 0 22px;
   padding: 15px 18px;
   border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .organization-error {
-  background: #fee2e2;
+  background: #fff1f1;
   border: 1px solid #fecaca;
   color: #b91c1c;
 }
 
 .organization-success {
-  background: #dcfce7;
+  background: #effcf3;
   border: 1px solid #bbf7d0;
   color: #166534;
 }
 
-/* Organization status */
+/* =========================================
+   ORGANIZATION VERIFICATION STATUS
+========================================= */
+
+.organization-status-card {
+  border-top: 4px solid #f05a00;
+}
 
 .organization-status-card p {
-  margin-top: 15px;
+  margin: 15px 0 0;
   color: #526176;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.organization-status-card strong {
+  color: #263449;
 }
 
 .verification-status {
   display: inline-block;
   padding: 5px 12px;
   border-radius: 20px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 750;
   text-transform: capitalize;
 }
 
@@ -187,51 +307,81 @@
   color: #b91c1c;
 }
 
-/* Dashboard cards */
+/* =========================================
+   SHELTER DASHBOARD ACTION CARDS
+========================================= */
 
 .shelter-dashboard-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px;
+  gap: 24px;
+  margin-top: 28px;
 }
 
 .dashboard-card {
+  display: block;
+  min-width: 0;
   padding: 30px;
   border: 1px solid #e2e6ed;
   border-radius: 16px;
-  background: white;
+  background: #ffffff;
   color: inherit;
   text-decoration: none;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 22px rgba(23, 35, 60, 0.04);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .dashboard-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  border-color: #f5b28c;
+  box-shadow: 0 13px 30px rgba(23, 35, 60, 0.09);
+}
+
+.dashboard-card:focus-visible {
+  outline: 3px solid rgba(240, 90, 0, 0.3);
+  outline-offset: 4px;
 }
 
 .dashboard-icon {
-  margin-bottom: 18px;
-  font-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #fff0e6;
+  font-size: 29px;
 }
 
 .dashboard-card h2 {
-  margin-bottom: 12px;
+  margin: 0 0 12px;
   color: #17233c;
-  font-size: 23px;
+  font-size: 22px;
+  line-height: 1.4;
 }
 
 .dashboard-card p {
+  margin: 0;
   color: #65738b;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.8;
 }
 
-/* Responsive */
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
 
-@media (max-width: 650px) {
+@media (max-width: 768px) {
   .shelter-dashboard-container {
-    padding: 35px 18px 55px;
+    padding: 30px 22px 55px;
+  }
+
+  .shelter-dashboard-header {
+    margin-bottom: 28px;
   }
 
   .shelter-dashboard-header h1 {
@@ -244,20 +394,68 @@
 
   .organization-registration,
   .organization-status-card {
-    padding: 22px;
+    padding: 26px;
+  }
+
+  .shelter-dashboard-grid {
+    gap: 18px;
+  }
+
+  .dashboard-card {
+    padding: 25px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 560px) {
+  .shelter-dashboard-container {
+    padding: 24px 16px 45px;
+  }
+
+  .shelter-dashboard-container > .shelter-back-link {
+    margin-bottom: 24px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .shelter-dashboard-header h1 {
+    font-size: 30px;
+    letter-spacing: -0.5px;
+  }
+
+  .shelter-dashboard-header p {
+    font-size: 15px;
+  }
+
+  .organization-registration,
+  .organization-status-card {
+    padding: 21px;
+    border-radius: 14px;
+  }
+
+  .organization-registration h2,
+  .organization-status-card h2 {
+    font-size: 23px;
   }
 
   .organization-registration form,
   .shelter-dashboard-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .organization-registration form > .organization-form-group:last-of-type,
-  .organization-registration button {
+  .organization-registration form
+  > .organization-form-group:last-of-type {
     grid-column: auto;
   }
 
   .organization-registration button {
     width: 100%;
+  }
+
+  .dashboard-card {
+    padding: 23px;
   }
 }

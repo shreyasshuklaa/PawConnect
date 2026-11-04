@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import "./AdminDashboard.css";
+import { Link } from "react-router-dom";
 
 function AdminDashboard() {
   const [organizations, setOrganizations] = useState([]);
@@ -88,6 +89,10 @@ function AdminDashboard() {
       <Navbar />
 
       <main className="admin-dashboard-container">
+        <Link to="/" className="admin-back-link">
+          <span className="admin-back-arrow">←</span>
+          <span>Back to Home</span>
+        </Link>
         <header className="admin-dashboard-header">
           <div>
             <span>ADMINISTRATION</span>

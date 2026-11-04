@@ -1,32 +1,91 @@
-/* ========================================
-   ADMIN DASHBOARD
-======================================== */
+/* =========================================
+   PAWCONNECT - ADMIN DASHBOARD
+========================================= */
 
 .admin-dashboard {
   min-height: 100vh;
-  background: #f7f8fc;
+  background: #f7f8fa;
 }
 
 .admin-dashboard-container {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 1250px;
   margin: 0 auto;
-  padding: 45px 32px 70px;
+  padding: 36px 28px 75px;
 }
 
-/* Header */
+/* =========================================
+   BACK TO HOME BUTTON
+========================================= */
+
+.admin-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+  padding: 12px 20px;
+  border: 1px solid #e0e6ee;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #263449;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(23, 35, 60, 0.06);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-back-link:hover {
+  background: #fff0e6;
+  border-color: #f05a00;
+  color: #d94f00;
+  transform: translateX(-3px);
+  box-shadow: 0 6px 15px rgba(240, 90, 0, 0.09);
+}
+
+.admin-back-arrow {
+  font-size: 21px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.admin-back-link:hover .admin-back-arrow {
+  transform: translateX(-3px);
+}
+
+.admin-back-link:focus-visible {
+  outline: 3px solid rgba(240, 90, 0, 0.25);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   DASHBOARD HEADER
+========================================= */
 
 .admin-dashboard-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-end;
   gap: 25px;
   margin-bottom: 35px;
+}
+
+.admin-dashboard-header > div:first-child {
+  min-width: 0;
 }
 
 .admin-dashboard-header span {
   display: inline-block;
   margin-bottom: 10px;
-  color: #ed5b0b;
+  color: #f05a00;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -37,43 +96,69 @@
   color: #192338;
   font-size: clamp(30px, 4vw, 42px);
   font-weight: 750;
-  line-height: 1.15;
+  line-height: 1.2;
+  letter-spacing: -0.7px;
 }
 
 .admin-dashboard-header p {
+  max-width: 680px;
   margin: 0;
   color: #718096;
   font-size: 16px;
   line-height: 1.7;
 }
 
-/* Summary cards */
+.admin-header-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid #f8d8c5;
+  border-radius: 20px;
+  background: #fff0e6;
+  font-size: 38px;
+}
+
+/* =========================================
+   SUMMARY CARDS
+========================================= */
 
 .admin-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
-  margin-bottom: 38px;
+  margin-bottom: 42px;
 }
 
 .admin-stat-card {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 17px;
+  min-width: 0;
   padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e8ebf1;
+  border: 1px solid #e5e9f0;
   border-radius: 16px;
+  background: #ffffff;
   box-shadow: 0 5px 20px rgba(24, 39, 75, 0.035);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px rgba(24, 39, 75, 0.07);
 }
 
 .admin-stat-icon {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 54px;
   height: 54px;
-  flex-shrink: 0;
   border-radius: 14px;
   background: #fff0e6;
   font-size: 25px;
@@ -82,16 +167,21 @@
 .admin-stat-card h3 {
   margin: 0 0 7px;
   color: #192338;
-  font-size: 28px;
+  font-size: 25px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .admin-stat-card p {
   margin: 0;
   color: #718096;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-/* Applications section */
+/* =========================================
+   ORGANIZATION SECTION
+========================================= */
 
 .admin-organizations-section {
   margin-top: 35px;
@@ -99,26 +189,30 @@
 
 .admin-section-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 22px;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
 }
 
 .admin-section-header h2 {
   margin: 0 0 7px;
   color: #192338;
   font-size: 25px;
+  line-height: 1.4;
 }
 
 .admin-section-header p {
   margin: 0;
   color: #718096;
   font-size: 14px;
+  line-height: 1.7;
 }
 
 .admin-pending-count {
+  flex-shrink: 0;
   padding: 8px 13px;
+  border: 1px solid #f8d8c5;
   border-radius: 30px;
   background: #fff0e6;
   color: #d94f00;
@@ -127,38 +221,70 @@
   white-space: nowrap;
 }
 
-/* Organization list */
+/* =========================================
+   ORGANIZATION CARDS
+========================================= */
 
 .organization-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 24px;
 }
 
 .organization-card {
+  box-sizing: border-box;
   min-width: 0;
   padding: 26px;
-  background: #ffffff;
   border: 1px solid #e5e9f0;
   border-radius: 17px;
+  background: #ffffff;
   box-shadow: 0 6px 24px rgba(24, 39, 75, 0.04);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .organization-card:hover {
   transform: translateY(-3px);
+  border-color: #f5c5a9;
   box-shadow: 0 12px 30px rgba(24, 39, 75, 0.08);
 }
 
+.organization-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.organization-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  background: #fff0e6;
+  font-size: 27px;
+}
+
+.organization-title {
+  min-width: 0;
+}
+
 .organization-card h2 {
-  margin: 0 0 13px;
+  margin: 0 0 12px;
   color: #192338;
-  font-size: 23px;
+  font-size: 21px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .organization-card p {
-  margin: 12px 0;
+  margin: 10px 0;
   color: #64748b;
   font-size: 14px;
   line-height: 1.7;
@@ -169,15 +295,43 @@
   color: #334155;
 }
 
-/* Status */
+/* Organization Details */
+
+.organization-details {
+  display: grid;
+  gap: 12px;
+}
+
+.organization-details p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.organization-details p strong {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.organization-details p span {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Pending Status */
 
 .pending-status {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 7px 11px;
+  border: 1px solid #f4e0ae;
   border-radius: 30px;
-  background: #fff5dc;
+  background: #fff8e7;
   color: #946200;
   font-size: 12px;
   font-weight: 750;
@@ -187,14 +341,37 @@
   content: "";
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #e7a008;
 }
 
-/* Action buttons */
+/* Organization Description */
+
+.organization-description {
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  background: #f9fafc;
+}
+
+.organization-description > strong {
+  color: #334155;
+  font-size: 13px;
+}
+
+.organization-description p {
+  margin: 8px 0 0;
+}
+
+/* =========================================
+   APPROVE AND REJECT BUTTONS
+========================================= */
 
 .organization-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 24px;
   padding-top: 20px;
@@ -203,14 +380,21 @@
 
 .approve-btn,
 .reject-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 11px 20px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 9px;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .approve-btn {
@@ -218,19 +402,29 @@
   color: #ffffff;
 }
 
-.approve-btn:hover {
+.approve-btn:hover:not(:disabled) {
   background: #15803d;
   transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.15);
 }
 
 .reject-btn {
-  background: #fee2e2;
+  border-color: #fecaca;
+  background: #fff1f1;
   color: #b91c1c;
 }
 
-.reject-btn:hover {
-  background: #fecaca;
+.reject-btn:hover:not(:disabled) {
+  background: #fee2e2;
   transform: translateY(-1px);
+}
+
+.approve-btn:focus-visible,
+.reject-btn:focus-visible,
+.admin-refresh-btn:focus-visible,
+.admin-error button:focus-visible {
+  outline: 3px solid rgba(240, 90, 0, 0.25);
+  outline-offset: 3px;
 }
 
 .approve-btn:disabled,
@@ -240,10 +434,13 @@
   transform: none;
 }
 
-/* Loading, empty and error states */
+/* =========================================
+   LOADING, EMPTY AND ERROR STATES
+========================================= */
 
 .admin-empty,
 .admin-message {
+  box-sizing: border-box;
   padding: 45px 25px;
   border: 1px dashed #d7deea;
   border-radius: 15px;
@@ -253,18 +450,86 @@
   line-height: 1.7;
 }
 
+.admin-empty h3 {
+  margin: 14px 0 8px;
+  color: #192338;
+  font-size: 22px;
+}
+
+.admin-empty p {
+  margin: 0 0 22px;
+  font-size: 14px;
+}
+
+.admin-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 28px;
+  font-weight: 700;
+}
+
 .admin-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
   margin-bottom: 22px;
   padding: 15px 18px;
   border: 1px solid #fecaca;
   border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-/* Responsive */
+.admin-error button {
+  flex-shrink: 0;
+  padding: 9px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #b91c1c;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-error button:hover {
+  background: #fff1f1;
+}
+
+.admin-refresh-btn {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 9px;
+  background: #f05a00;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-refresh-btn:hover {
+  background: #d94f00;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
 
 @media (max-width: 900px) {
+  .admin-dashboard-container {
+    padding: 32px 24px 60px;
+  }
+
   .organization-list {
     grid-template-columns: 1fr;
   }
@@ -274,29 +539,88 @@
   }
 
   .admin-stat-card {
+    gap: 12px;
     padding: 18px;
+  }
+
+  .admin-stat-icon {
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+  }
+
+  .admin-stat-card h3 {
+    font-size: 22px;
   }
 }
 
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
 @media (max-width: 600px) {
   .admin-dashboard-container {
-    padding: 32px 18px 50px;
+    padding: 25px 16px 45px;
+  }
+
+  .admin-back-link {
+    margin-bottom: 25px;
+    padding: 10px 16px;
+    font-size: 13px;
   }
 
   .admin-dashboard-header {
     align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .admin-dashboard-header h1 {
+    font-size: 30px;
+    letter-spacing: -0.4px;
+  }
+
+  .admin-dashboard-header p {
+    font-size: 14px;
+  }
+
+  .admin-header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 25px;
   }
 
   .admin-stats {
     grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .admin-stat-card {
+    padding: 18px;
   }
 
   .admin-section-header {
     align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-section-header h2 {
+    font-size: 22px;
   }
 
   .organization-card {
     padding: 21px;
+  }
+
+  .organization-card-header {
+    gap: 12px;
+  }
+
+  .organization-card h2 {
+    font-size: 19px;
   }
 
   .organization-actions {
@@ -305,6 +629,15 @@
 
   .approve-btn,
   .reject-btn {
+    width: 100%;
+  }
+
+  .admin-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-error button {
     width: 100%;
   }
 }

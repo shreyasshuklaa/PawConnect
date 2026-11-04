@@ -1,72 +1,101 @@
+/* =========================
+   Shelter Animals Page
+========================= */
+
 .shelter-animals-page {
   min-height: 100vh;
   background: #f7f8fa;
 }
 
 .shelter-animals-container {
-  max-width: 1100px;
+  width: 100%;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 50px 24px 70px;
+  padding: 36px 28px 72px;
+  box-sizing: border-box;
 }
 
-/* Header */
+/* =========================
+   Back Button
+========================= */
+
+.shelter-animals-container > .back-button {
+  margin-bottom: 30px;
+}
+
+/* =========================
+   Page Header
+========================= */
 
 .shelter-animals-header {
-  margin-bottom: 35px;
+  margin-bottom: 36px;
 }
 
 .shelter-animals-header span {
-  font-size: 14px;
-  font-weight: 700;
-  color: #f05a00;
-  letter-spacing: 1px;
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #d94f00;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
 .shelter-animals-header h1 {
-  margin: 8px 0;
-  font-size: 42px;
+  margin: 0 0 12px;
   color: #172033;
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -1.2px;
 }
 
 .shelter-animals-header p {
+  max-width: 650px;
   margin: 0;
   color: #64748b;
-  font-size: 17px;
+  font-size: 16px;
+  line-height: 1.7;
 }
 
-/* Add Animal */
+/* =========================
+   Add Animal Section
+========================= */
 
 .add-animal-section {
+  margin-bottom: 36px;
+  padding: 32px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 30px;
-  margin-bottom: 35px;
-  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
 }
 
-.add-animal-section h2 {
-  margin: 0 0 25px;
-  font-size: 24px;
+.add-animal-section > h2 {
+  margin: 0 0 26px;
   color: #172033;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .add-animal-form {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
 }
 
 .form-group {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .form-group label {
-  font-size: 14px;
-  font-weight: 600;
   color: #334155;
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .form-group input,
@@ -76,168 +105,244 @@
   box-sizing: border-box;
   padding: 12px 14px;
   border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  font-size: 15px;
-  font-family: inherit;
-  color: #172033;
+  border-radius: 10px;
   background: #ffffff;
-  outline: none;
+  color: #172033;
+  font: inherit;
+  font-size: 15px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.form-group input,
+.form-group select {
+  min-height: 46px;
+}
+
+.form-group textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #94a3b8;
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  border-color: #f05a00;
-}
-
-.form-group textarea {
-  resize: vertical;
+  outline: none;
+  border-color: #e65a0c;
+  box-shadow: 0 0 0 3px rgba(230, 90, 12, 0.12);
 }
 
 .full-width {
   grid-column: 1 / -1;
 }
 
+/* =========================
+   Add Animal Button
+========================= */
+
 .add-animal-btn {
   grid-column: 1 / -1;
-  width: fit-content;
+  justify-self: start;
+  min-height: 46px;
   padding: 12px 24px;
   border: none;
-  border-radius: 9px;
-  background: #f05a00;
+  border-radius: 10px;
+  background: #e65a0c;
   color: #ffffff;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
-.add-animal-btn:hover {
-  opacity: 0.9;
+.add-animal-btn:hover:not(:disabled) {
+  background: #c94b06;
+  box-shadow: 0 5px 14px rgba(230, 90, 12, 0.18);
+}
+
+.add-animal-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.add-animal-btn:focus-visible {
+  outline: 3px solid #fdba74;
+  outline-offset: 3px;
 }
 
 .add-animal-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
-/* Messages */
+/* =========================
+   Success / Error Messages
+========================= */
 
 .animals-success,
 .animals-error,
 .animals-message {
-  padding: 16px 18px;
-  border-radius: 10px;
-  margin-bottom: 25px;
+  margin-bottom: 24px;
+  padding: 17px 20px;
+  border: 1px solid;
+  border-radius: 12px;
   font-size: 15px;
+  line-height: 1.7;
 }
 
 .animals-success {
-  background: #dcfce7;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
 }
 
 .animals-error {
-  background: #fee2e2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
 }
 
 .animals-message {
   background: #ffffff;
   color: #64748b;
-  border: 1px solid #e2e8f0;
+  border-color: #e2e8f0;
   text-align: center;
 }
 
-/* Animals Section */
+/* =========================
+   My Animals Section
+========================= */
 
 .animals-section {
-  margin-top: 35px;
+  margin-top: 40px;
 }
 
 .animals-section-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
 .animals-section-header h2 {
   margin: 0;
-  font-size: 27px;
   color: #172033;
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.3;
 }
 
 .animals-section-header span {
-  padding: 7px 13px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 1px solid #e2e8f0;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: #ffffff;
   color: #475569;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-/* Animal Cards */
+/* =========================
+   Animal Cards
+========================= */
 
 .shelter-animals-list {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 
 .shelter-animal-card {
-  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 26px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 15px;
-  padding: 25px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.shelter-animal-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 9px 24px rgba(15, 23, 42, 0.07);
+  transform: translateY(-2px);
+}
+
+.animal-card-content {
+  width: 100%;
+  min-width: 0;
 }
 
 .animal-card-content h2 {
-  margin: 0 0 16px;
-  font-size: 24px;
+  margin: 0 0 17px;
   color: #172033;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .animal-card-content p {
-  margin: 7px 0;
+  margin: 9px 0;
   color: #64748b;
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .animal-card-content strong {
   color: #334155;
+  font-weight: 650;
 }
 
 .animal-description {
-  margin-top: 15px !important;
-  padding-top: 15px;
-  border-top: 1px solid #e2e8f0;
-  line-height: 1.6;
+  margin-top: 16px !important;
+  padding-top: 16px;
+  border-top: 1px solid #e8edf3;
+  line-height: 1.8 !important;
 }
 
-/* Status */
+/* =========================
+   Animal Status
+========================= */
 
 .animal-status {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 18px;
-  padding: 7px 14px;
+  padding: 7px 13px;
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 750;
   text-transform: capitalize;
 }
 
 .animal-status.available {
   background: #dcfce7;
-  color: #15803d;
+  color: #166534;
 }
 
 .animal-status.pending {
   background: #fef3c7;
-  color: #b45309;
+  color: #92400e;
 }
 
 .animal-status.adopted {
@@ -245,19 +350,81 @@
   color: #475569;
 }
 
-/* Responsive */
+/* =========================
+   Tablet
+========================= */
 
-@media (max-width: 750px) {
+@media (max-width: 768px) {
   .shelter-animals-container {
-    padding: 35px 16px 50px;
+    padding: 30px 22px 56px;
+  }
+
+  .shelter-animals-container > .back-button {
+    margin-bottom: 26px;
+  }
+
+  .shelter-animals-header {
+    margin-bottom: 28px;
+  }
+
+  .add-animal-section {
+    padding: 26px;
+  }
+
+  .shelter-animals-list {
+    gap: 18px;
+  }
+
+  .shelter-animal-card {
+    padding: 22px;
+  }
+}
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 480px) {
+  .shelter-animals-container {
+    padding: 24px 16px 42px;
+  }
+
+  .shelter-animals-container > .back-button {
+    margin-bottom: 24px;
+  }
+
+  .shelter-animals-header {
+    margin-bottom: 25px;
+  }
+
+  .shelter-animals-header span {
+    font-size: 11px;
+    letter-spacing: 1.2px;
   }
 
   .shelter-animals-header h1 {
     font-size: 32px;
+    letter-spacing: -0.7px;
+  }
+
+  .shelter-animals-header p {
+    font-size: 14px;
+  }
+
+  .add-animal-section {
+    margin-bottom: 28px;
+    padding: 21px 18px;
+    border-radius: 14px;
+  }
+
+  .add-animal-section > h2 {
+    margin-bottom: 22px;
+    font-size: 21px;
   }
 
   .add-animal-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
   }
 
   .full-width,
@@ -265,12 +432,40 @@
     grid-column: auto;
   }
 
-  .shelter-animals-list {
-    grid-template-columns: 1fr;
+  .add-animal-btn {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .animals-section {
+    margin-top: 32px;
   }
 
   .animals-section-header {
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .animals-section-header h2 {
+    font-size: 24px;
+  }
+
+  .animals-section-header span {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .shelter-animals-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .shelter-animal-card {
+    padding: 21px 18px;
+    border-radius: 14px;
+  }
+
+  .animal-card-content h2 {
+    font-size: 22px;
   }
 }

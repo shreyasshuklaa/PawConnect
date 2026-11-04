@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
+import BackButton from "../components/BackButton";
 import "./ShelterAnimals.css";
 
 function ShelterAnimals() {
@@ -42,9 +43,7 @@ function ShelterAnimals() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to fetch animals"
-        );
+        throw new Error(data.message || "Failed to fetch animals");
       }
 
       setAnimals(data.animals || []);
@@ -98,9 +97,7 @@ function ShelterAnimals() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to add animal"
-        );
+        throw new Error(data.message || "Failed to add animal");
       }
 
       setSuccess("Animal added successfully!");
@@ -115,7 +112,7 @@ function ShelterAnimals() {
         location: "",
       });
 
-      fetchAnimals();
+      await fetchAnimals();
     } catch (error) {
       setError(error.message);
     } finally {
@@ -128,8 +125,9 @@ function ShelterAnimals() {
       <Navbar />
 
       <main className="shelter-animals-container">
+        <BackButton fallback="/shelter/dashboard" />
 
-        {/* Header */}
+        {/* Page Header */}
         <div className="shelter-animals-header">
           <span>SHELTER DASHBOARD</span>
 
@@ -149,9 +147,10 @@ function ShelterAnimals() {
             className="add-animal-form"
           >
             <div className="form-group">
-              <label>Animal Name</label>
+              <label htmlFor="animal-name">Animal Name</label>
 
               <input
+                id="animal-name"
                 type="text"
                 name="name"
                 placeholder="Enter animal name"
@@ -162,9 +161,10 @@ function ShelterAnimals() {
             </div>
 
             <div className="form-group">
-              <label>Species</label>
+              <label htmlFor="animal-species">Species</label>
 
               <select
+                id="animal-species"
                 name="species"
                 value={formData.species}
                 onChange={handleChange}
@@ -176,9 +176,10 @@ function ShelterAnimals() {
             </div>
 
             <div className="form-group">
-              <label>Breed</label>
+              <label htmlFor="animal-breed">Breed</label>
 
               <input
+                id="animal-breed"
                 type="text"
                 name="breed"
                 placeholder="Enter breed"
@@ -188,9 +189,10 @@ function ShelterAnimals() {
             </div>
 
             <div className="form-group">
-              <label>Age</label>
+              <label htmlFor="animal-age">Age</label>
 
               <input
+                id="animal-age"
                 type="number"
                 name="age"
                 placeholder="Enter age"
@@ -202,9 +204,10 @@ function ShelterAnimals() {
             </div>
 
             <div className="form-group">
-              <label>Gender</label>
+              <label htmlFor="animal-gender">Gender</label>
 
               <select
+                id="animal-gender"
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
@@ -215,9 +218,10 @@ function ShelterAnimals() {
             </div>
 
             <div className="form-group">
-              <label>Location</label>
+              <label htmlFor="animal-location">Location</label>
 
               <input
+                id="animal-location"
                 type="text"
                 name="location"
                 placeholder="Enter location"
@@ -227,9 +231,10 @@ function ShelterAnimals() {
             </div>
 
             <div className="form-group full-width">
-              <label>Description</label>
+              <label htmlFor="animal-description">Description</label>
 
               <textarea
+                id="animal-description"
                 name="description"
                 placeholder="Enter animal description"
                 value={formData.description}
@@ -248,20 +253,20 @@ function ShelterAnimals() {
           </form>
         </section>
 
-        {/* Messages */}
+        {/* Success and Error Messages */}
         {success && (
-          <div className="animals-success">
+          <div className="animals-success" role="status">
             {success}
           </div>
         )}
 
         {error && (
-          <div className="animals-error">
+          <div className="animals-error" role="alert">
             {error}
           </div>
         )}
 
-        {/* Animals */}
+        {/* Animals List */}
         <section className="animals-section">
           <div className="animals-section-header">
             <h2>My Animals</h2>
@@ -284,7 +289,7 @@ function ShelterAnimals() {
             </div>
           )}
 
-          {!loading && animals.length > 0 && (
+          {!loading && !error && animals.length > 0 && (
             <div className="shelter-animals-list">
               {animals.map((animal) => (
                 <div
@@ -295,8 +300,7 @@ function ShelterAnimals() {
                     <h2>{animal.name}</h2>
 
                     <p>
-                      <strong>Species:</strong>{" "}
-                      {animal.species}
+                      <strong>Species:</strong> {animal.species}
                     </p>
 
                     <p>
@@ -305,19 +309,16 @@ function ShelterAnimals() {
                     </p>
 
                     <p>
-                      <strong>Age:</strong>{" "}
-                      {animal.age} years
+                      <strong>Age:</strong> {animal.age} years
                     </p>
 
                     <p>
-                      <strong>Gender:</strong>{" "}
-                      {animal.gender}
+                      <strong>Gender:</strong> {animal.gender}
                     </p>
 
                     {animal.location && (
                       <p>
-                        <strong>Location:</strong>{" "}
-                        {animal.location}
+                        <strong>Location:</strong> {animal.location}
                       </p>
                     )}
 
@@ -338,7 +339,6 @@ function ShelterAnimals() {
             </div>
           )}
         </section>
-
       </main>
     </div>
   );
