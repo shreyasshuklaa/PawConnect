@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import PetCard from "../components/PetCard";
 import Footer from "../components/Footer";
+import PetSkeletons from "../components/PetSkeletons";
+import Discovery from "../components/Discovery";
+import Faq from "../components/Faq";
 import "./Home.css";
 
 function Home() {
@@ -113,8 +116,20 @@ function Home() {
 
         </div>
 
-        <div className="hero-visual" aria-hidden="true">
+        <div className="hero-visual" aria-hidden="true"
+          onPointerMove={event => {
+            if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const disc = event.currentTarget;
+            const rect = disc.getBoundingClientRect();
+            disc.style.setProperty("--look-x", ((event.clientX - rect.left) / rect.width - 0.5) * 10 + "px");
+            disc.style.setProperty("--look-y", ((event.clientY - rect.top) / rect.height - 0.5) * 8 + "px");
+          }}
+          onPointerLeave={event => {
+            event.currentTarget.style.removeProperty("--look-x");
+            event.currentTarget.style.removeProperty("--look-y");
+          }}>
           <div className="puppy">
+            <div className="puppy-tag">♥</div>
             <div className="puppy-body" />
             <div className="puppy-head">
               <i className="ear" /><i className="ear right" />
@@ -127,6 +142,7 @@ function Home() {
 
       </section>
 
+      <Discovery />
       {/* ================= STATS SECTION ================= */}
 
       <section className="stats-section">
@@ -166,9 +182,7 @@ function Home() {
         {/* Loading State */}
 
         {loading && (
-          <p role="status">
-            Loading featured pets...
-          </p>
+          <PetSkeletons />
         )}
 
         {/* Error State */}
@@ -387,6 +401,7 @@ function Home() {
 
       </section>
 
+      <Faq />
       {/* ================= FINAL CTA ================= */}
 
       <section className="final-cta">

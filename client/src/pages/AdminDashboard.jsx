@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { notify } from "../notify";
 import "./AdminDashboard.css";
 
 const shelterStates = ["pending", "approved", "rejected"];
@@ -92,9 +93,11 @@ function Workspace({ id }) {
       const update = item => item._id === shelter._id ? { ...item, verificationStatus } : item;
       setData(previous => id ? { ...previous, shelter: update(previous.shelter) }
         : { shelters: previous.shelters.map(update) });
+      notify(shelter.name + " is now " + verificationStatus + ".");
       setNotice(shelter.name + " is now " + verificationStatus + ".");
     } catch (err) {
       setError(err.message);
+      notify(err.message, true);
     } finally {
       setBusy("");
     }

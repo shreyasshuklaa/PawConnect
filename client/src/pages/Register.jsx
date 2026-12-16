@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { notify } from "../notify";
+import PasswordInput from "../components/PasswordInput";
 import "./Register.css";
 
 function Register() {
@@ -136,6 +138,7 @@ function Register() {
         );
       }
 
+      notify("Registration complete. You can now sign in.");
       // Reset form
       setFormData({
         name: "",
@@ -154,6 +157,7 @@ function Register() {
       }, 1800);
     } catch (error) {
       setError(error.message);
+      notify(error.message, true);
     } finally {
       setLoading(false);
     }
@@ -209,10 +213,11 @@ function Register() {
 
             {/* PASSWORD */}
             <div className="register-form-group">
-              <label>Password</label>
+              <label htmlFor="password">Password</label>
 
-              <input
-                type="password"
+              <PasswordInput
+                id="password"
+                autoComplete="new-password"
                 name="password"
                 placeholder="Create a password"
                 value={formData.password}

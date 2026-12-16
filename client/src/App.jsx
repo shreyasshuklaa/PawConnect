@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
+import Favorites from "./pages/Favorites";
+import Toast from "./components/Toast";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Animals from "./pages/Animals";
@@ -16,7 +18,9 @@ import AdminDashboard from "./pages/AdminDashboard";
 function App() {
   return (
     <BrowserRouter>
+      <Toast />
       <Routes>
+        <Route path="/favorites" element={<Favorites />} />
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

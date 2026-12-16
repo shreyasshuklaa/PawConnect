@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { loadDashboard } from "../loadDashboard";
 import Navbar from "../components/Navbar";
 import BackButton from "../components/BackButton";
 import "./AdopterApplications.css";
@@ -8,45 +9,24 @@ function AdopterApplications() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchApplications = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        setError("Please login as an adopter.");
-        return;
-      }
-
-      const response = await fetch(
-        "http://localhost:5000/api/adoptions/my",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to fetch applications"
-        );
-      }
-
-      setApplications(data.applications || []);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchApplications = (signal) =>
+    loadDashboard("adoptions/my", signal)
+      .then(data => {
+        if (signal?.aborted) return;
+        setError("");
+        setApplications(data.applications || []);
+      })
+      .catch(error => {
+        if (!signal?.aborted) setError(error.message);
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
 
   useEffect(() => {
-    fetchApplications();
+    const controller = new AbortController();
+    fetchApplications(controller.signal);
+    return () => controller.abort();
   }, []);
 
   return (

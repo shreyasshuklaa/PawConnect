@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
+import { useSearchParams } from "react-router-dom";
+import PetSkeletons from "../components/PetSkeletons";
 import PetCard from "../components/PetCard";
 import "./Animals.css";
 
@@ -10,14 +12,23 @@ const initialFilters = {
 };
 
 function Animals() {
+  const [params, setParams] = useSearchParams();
+  const search = params.get("search") || "";
+  const species = params.get("species") || "";
+  const gender = params.get("gender") || "";
+  const page = Math.max(1, Number.parseInt(params.get("page"), 10) || 1);
+  return <Results key={params.toString()} appliedFilters={{ search, species, gender }}
+    page={page} setParams={setParams} />;
+}
+
+function Results({ appliedFilters, page, setParams }) {
   const [animals, setAnimals] = useState([]);
-  const [filters, setFilters] = useState(initialFilters);
-  const [appliedFilters, setAppliedFilters] = useState(initialFilters);
+  const [filters, setFilters] = useState(appliedFilters);
+  const [retry, setRetry] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalAnimals, setTotalAnimals] = useState(0);
 
@@ -89,7 +100,7 @@ function Animals() {
     fetchAnimals();
 
     return () => controller.abort();
-  }, [appliedFilters, page]);
+  }, [appliedFilters, page, retry]);
 
   // Handle filter changes
   const handleChange = (e) => {
@@ -105,21 +116,19 @@ function Animals() {
   const handleSearch = (e) => {
     e.preventDefault();
 
-    setPage(1);
-    setAppliedFilters({ ...filters });
+    setParams(filters);
   };
 
   // Reset all filters
   const handleReset = () => {
     setFilters({ ...initialFilters });
-    setAppliedFilters({ ...initialFilters });
-    setPage(1);
+    setParams({});
   };
 
   // Pagination
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= totalPages) {
-      setPage(newPage);
+      setParams({ ...appliedFilters, page: newPage });
     }
   };
 
@@ -212,10 +221,7 @@ function Animals() {
 
         {/* LOADING */}
         {loading && (
-          <div className="animals-loading-state" role="status">
-            <div className="pet-loader"></div>
-            <p>Finding your perfect companion...</p>
-          </div>
+          <PetSkeletons />
         )}
 
         {/* ERROR */}
@@ -227,11 +233,7 @@ function Animals() {
 
             <button
               type="button"
-              onClick={() =>
-                setAppliedFilters((previous) => ({
-                  ...previous,
-                }))
-              }
+              onClick={() => setRetry(previous => previous + 1)}
             >
               Try Again
             </button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import SavePet from "../components/SavePet";
 import BackButton from "../components/BackButton";
 import "./AnimalDetails.css";
 
@@ -247,6 +248,7 @@ function AnimalDetails() {
           {/* PET INFORMATION */}
 
           <div className="details-content">
+            <SavePet id={animal._id} name={animal.name} />
 
             <span className="details-status">
               {animal.adoptionStatus}

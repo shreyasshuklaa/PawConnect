@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SavePet from "./SavePet";
 import { Link } from "react-router-dom";
 
 function PetCard({
@@ -23,6 +24,8 @@ function PetCard({
   };
 
   return (
+    <div className="pet-tile">
+    <SavePet id={id} name={name} />
     <Link
       to={`/animals/${id}`}
       className="pet-card-link"
@@ -99,6 +102,7 @@ function PetCard({
 
       </div>
     </Link>
+    </div>
   );
 }
 

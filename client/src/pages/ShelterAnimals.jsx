@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { loadDashboard } from "../loadDashboard";
+import { notify } from "../notify";
 import Navbar from "../components/Navbar";
 import BackButton from "../components/BackButton";
 import "./ShelterAnimals.css";
@@ -35,44 +37,24 @@ function ShelterAnimals() {
   });
 
   // Fetch shelter animals
-  const fetchAnimals = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("Please login as a shelter.");
-      }
-
-      const response = await fetch(
-        "http://localhost:5000/api/animals/my",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to fetch animals"
-        );
-      }
-
-      setAnimals(data.animals || []);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchAnimals = (signal) =>
+    loadDashboard("animals/my", signal)
+      .then(data => {
+        if (signal?.aborted) return;
+        setError("");
+        setAnimals(data.animals || []);
+      })
+      .catch(error => {
+        if (!signal?.aborted) setError(error.message);
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
 
   useEffect(() => {
-    fetchAnimals();
+    const controller = new AbortController();
+    fetchAnimals(controller.signal);
+    return () => controller.abort();
   }, []);
 
   // Handle add animal form changes
@@ -163,10 +145,12 @@ function ShelterAnimals() {
       }
 
       setSuccess("Animal added successfully!");
+      notify("Animal added successfully!");
 
       setFormData({ ...initialFormData });
       setImageError(false);
 
+      setLoading(true);
       await fetchAnimals();
     } catch (error) {
       setError(error.message);
@@ -257,6 +241,8 @@ function ShelterAnimals() {
 
       handleCancelPhoto();
 
+      notify("Pet photo updated");
+      setLoading(true);
       await fetchAnimals();
     } catch (error) {
       setUpdatePhotoError(error.message);

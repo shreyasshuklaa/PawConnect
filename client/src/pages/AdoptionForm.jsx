@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { notify } from "../notify";
 import BackButton from "../components/BackButton";
 import "./AdoptionForm.css";
 
@@ -55,9 +56,11 @@ function AdoptionForm() {
         "Your adoption application has been submitted successfully!"
       );
 
+      notify("Adoption application submitted");
       setMessage("");
     } catch (error) {
       setError(error.message);
+      notify(error.message, true);
     } finally {
       setLoading(false);
     }

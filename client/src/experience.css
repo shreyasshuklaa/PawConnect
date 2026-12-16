@@ -1,0 +1,219 @@
+/* Navigation and saved pets */
+.nav-icon, .save-pet {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--panel, white);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 23px;
+  cursor: pointer;
+  flex: none;
+}
+.nav-icon:hover, .save-pet:hover { background: var(--cream); }
+.theme-switch { order: 2; }
+.nav-menu { display: none; }
+.navbar-links { margin-left: auto; }
+@media (max-width: 1100px) {
+  #root .navbar { padding: 12px 4%; flex-flow: row wrap; gap: 8px; }
+  .theme-switch { margin-left: auto; order: 0; }
+  .nav-menu { display: grid; }
+  .navbar-links { width: 100%; align-items: stretch; flex-direction: column; }
+  .navbar-links[data-open=false] { display: none; }
+}
+@media (max-width: 400px) {
+  #root .navbar-logo { font-size: 19px; gap: 6px; }
+  .navbar-logo svg { width: 32px; height: 32px; }
+}
+.pet-tile { position: relative; min-width: 0; overflow-wrap: anywhere; }
+.save-pet { color: #bf3153; box-shadow: 0 4px 14px #3713061a; }
+.pet-tile .save-pet { position: absolute; top: 12px; left: 12px; z-index: 2; }
+.details-content .save-pet { float: right; margin-left: 10px; }
+.saved-empty, .saved-error { text-align: center; padding: 24px; }
+.saved-empty p { margin: 12px 0 24px; }
+.saved-error button { padding: 10px; margin: 12px 6px; cursor: pointer; }
+
+/* Home discovery */
+.discovery, .paw-faq { margin-inline: auto; width: min(1100px, 88%); }
+.discovery { position: relative; margin-top: -28px; padding-bottom: 36px; }
+.discovery form, .pet-categories a, .paw-faq details, .pet-skeleton {
+  background: var(--panel, white);
+  border-radius: 20px;
+  box-shadow: var(--lift);
+  border: 1px solid var(--line);
+}
+.discovery form { display: grid; grid-template-columns: 1fr minmax(130px,22%) auto; padding: 12px; gap: 10px; }
+.discovery :is(input,select,button) {
+  border: 1px solid transparent;
+  min-width: 0;
+  font-size: 16px;
+  padding: 15px 18px;
+  background: var(--cream);
+}
+.discovery button {
+  background: var(--action);
+  color: white;
+  border-radius: 13px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.discovery h2, .paw-faq h2 { font-size: clamp(26px,3vw,38px); text-align: center; margin: 44px 0 24px; }
+.pet-categories { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.pet-categories a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 20px;
+  font-weight: 650;
+  padding: 18px;
+  text-decoration: none;
+}
+.pet-categories span { font-size: 36px; padding: 10px; border-radius: 16px; background: var(--cream); }
+.pet-categories b { margin-left: auto; color: var(--accent); }
+.pet-categories a:hover { border-color: var(--accent); transform: translateY(-4px); }
+.paw-faq { max-width: 810px; padding: 8px 0 72px; }
+.paw-faq details { margin-top: 12px; padding: 0 22px; }
+.paw-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 650; padding-block: 18px; cursor: pointer; }
+.paw-faq summary::after { content: "+"; color: var(--accent); font-size: 24px; }
+.paw-faq details[open] summary::after { content: "−"; }
+.paw-faq p { line-height: 1.7; padding-bottom: 20px; }
+@media (max-width: 850px) {
+  .discovery { margin-top: 0; padding-top: 20px; }
+  .pet-categories { gap: 8px; }
+  .pet-categories a { text-align: center; flex-direction: column; font-size: 15px; padding: 12px 4px; gap: 8px; }
+  .pet-categories b { display: none; }
+}
+@media (max-width: 640px) {
+  .discovery form { grid-template-columns: 1fr 1fr; }
+  .discovery input { grid-column: 1/-1; }
+  .discovery :is(select,button) { padding: 12px 4px; }
+  .pet-categories span { font-size: 28px; }
+}
+
+/* Feedback */
+.paw-toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 24px;
+  right: 4%;
+  width: min(380px,92%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #34231d;
+  color: white;
+  box-shadow: 0 8px 28px #22110840;
+  overflow-wrap: anywhere;
+}
+.paw-toast span { color: #a0f7c1; font-size: 22px; }
+.paw-toast[data-error=true] { background: #84251d; }
+.paw-toast[data-error=true] span { color: white; }
+.paw-toast button { background: transparent; border: 0; color: white; cursor: pointer; margin-left: auto; font-size: 26px; }
+.pet-skeleton { overflow: hidden; padding-bottom: 20px; }
+.pet-skeleton i { display: block; height: 16px; width: 56%; margin: 18px 20px 0; border-radius: 10px; background: linear-gradient(100deg,var(--line) 30%,var(--cream),var(--line) 70%) 0 0/300% 100%; }
+.pet-skeleton i:first-child { margin: 0; height: 220px; width: 100%; }
+.pet-skeleton i:last-child { width: 75%; }
+
+/* Puppy collar and motion */
+.puppy .puppy-tag {
+  z-index: 1;
+  top: 68%;
+  left: 45%;
+  width: 10%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #b5461c;
+  font-size: 6cqw;
+  background: linear-gradient(135deg,#fff1a6,#ffb41f);
+  box-shadow: inset 0 0 0 .7cqw #e89522,0 .8cqw 1cqw #77330966;
+}
+.puppy-head { z-index: 2; }
+@keyframes paw-rise { from { opacity: .2; transform: translateY(14px); } }
+@keyframes paw-shimmer { to { background-position: -150% 0; } }
+@keyframes paw-blink { 0%,94%,100% { scale: 1; } 97% { scale: 1 .08; } }
+@keyframes paw-float { to { translate: 0 -9px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pet-categories a, .save-pet { transition: transform .2s, border-color .2s; }
+  .save-pet:hover { transform: scale(1.08); }
+  .pet-skeleton i { animation: paw-shimmer 1.6s linear infinite; }
+  .puppy .eye {
+    animation: paw-blink 5s infinite;
+    translate: var(--look-x, 0px) var(--look-y, 0px);
+    transition: translate .12s ease-out;
+  }
+  .hero-visual::after { animation: paw-float 2.2s ease-in-out infinite alternate; }
+  .paw-toast, .pet-tile, .paw-faq details[open] p, .hero-content { animation: paw-rise .32s ease-out; }
+  @supports (animation-timeline: view()) {
+    .pet-categories, .steps-container, .paw-faq {
+      animation: paw-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #root *, #root *::before, #root *::after { animation: none; transition: none; }
+}
+
+/* Dark theme */
+html[data-theme=dark] {
+  color-scheme: dark;
+  --ink: #fff4eb;
+  --panel: #302825;
+  --cream: #251f1c;
+  --line: #53453d;
+  --accent: #ffab70;
+  --muted: #dccbc0;
+}
+[data-theme=dark] body,
+[data-theme=dark] #root :is(.animals-page,.auth-page,.register-page,.adoption-page,.animal-details-page,
+  .adopter-applications-page,.shelter-dashboard-page,.shelter-animals-page,.shelter-applications-page,
+  .admin-dashboard,.animals-list,.featured-pets,.about-section,.animal-search-section) {
+  background: #191513;
+  color: var(--ink);
+}
+[data-theme=dark] #root .hero { background: radial-gradient(ellipse at 78% 48%,#63381e,transparent 56%),var(--cream); }
+[data-theme=dark] #root :is(.navbar,.auth-card,.register-card,.adoption-card,.details-content,.dashboard-card,
+  .organization-status-card,.application-card,.adopter-application-card,.add-animal-section,.animals-section,
+  .shelter-animal-card,.pet-card,.step-card,.pc-card,.pc-stats > div,.stats-section,.secondary-btn,
+  .back-button,.organization-registration,.shelter-back-link,.pet-card-meta span,.application-message p,
+  .adopter-application-message p,.animals-section-header span,.pet-photo-form,.image-update-form,
+  .pc-admin button:not([aria-pressed=true]):not([data-action]),.hero-badge,.back-btn,.reset-filter-btn) {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-theme=dark] #root :is(input,textarea,select,.details-info div,.animals-header,.final-cta,
+  .application-message,.adopter-application-message,.organization-info,.pet-image,.pet-card-placeholder,
+  .details-image-placeholder,.pet-image-placeholder,.about-visual,.step-icon,.dashboard-icon,
+  .pet-result-count,.pc-placeholder,.animals-message,.applications-message,.pet-photo-actions,
+  .adopter-applications-header,.applications-header,.shelter-dashboard-header,.shelter-animals-header) {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme=dark] #root :is(h1,h2,h3,h4,label,.details-info strong,.pet-card-meta,.pc-admin dd,
+  .navbar-links a:not(.register-btn),.logout-btn,.password-field button,.pet-info strong,
+  .application-card strong,.adopter-application-card strong,.organization-info strong) { color: var(--ink); }
+[data-theme=dark] #root :is(p,small,.pc-admin dt,.details-info span,.hero-trust span,.details-location,
+  .pet-card-location,.pet-card-meta span,.pet-breed,.animals-pagination span) { color: var(--muted); }
+[data-theme=dark] #root :is(input,textarea)::placeholder { color: #baa89c; }
+[data-theme=dark] #root :is(.navbar-links a[aria-current=page]:not(.register-btn),
+  .navbar-links a:hover:not(.register-btn),.logout-btn:hover,.password-field button:hover) { background: #513121; }
+[data-theme=dark] #root :is(.hero-content h1 span,.about-content h2 span,.final-cta strong,
+  .stat-item h3,.auth-footer a,.register-footer a,.pc-admin a,.pc-admin summary,.animals-header span,
+  .section-heading span,.hero-badge,.auth-label,.register-label,.step-number,
+  .shelter-back-link,.pc-admin [role=alert]) { color: var(--accent); }
+[data-theme=dark] .save-pet { color: #ff92aa; }
+[data-theme=dark] #root :is(.pet-card-details-btn,.adopt-btn,.cta-btn,.shelter-btn) { background: var(--action); color: white; }
+[data-theme=dark] #root :is(.application-message p,.adopter-application-message p) { background: var(--cream); }
+[data-theme=dark] #root :is(.animals-error-state button,.animals-empty-state button) { color: white; }
+[data-theme=dark] #root :is(.application-card a,.dashboard-card a,.auth-label,.register-label) { color: var(--accent); }
+[data-theme=dark] #root :is(.animals-error-state,.animals-empty-state,.animals-loading-state) { background: var(--cream); }
+[data-theme=dark] #root :is(a,button,summary):focus-visible { outline: 3px solid var(--accent); }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import { loadDashboard } from "../loadDashboard";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "./ShelterDashboard.css";
-import BackButton from "../components/BackButton";
 
 function ShelterDashboard() {
   const [organization, setOrganization] = useState(null);
@@ -20,49 +20,24 @@ function ShelterDashboard() {
     registrationNumber: "",
   });
 
-  const fetchOrganization = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("Please login as a shelter.");
-      }
-
-      const response = await fetch(
-        "http://localhost:5000/api/organizations/my",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (response.status === 404) {
-        setOrganization(null);
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to fetch organization"
-        );
-      }
-
-      setOrganization(data.organization);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchOrganization = (signal) =>
+    loadDashboard("organizations/my", signal)
+      .then(data => {
+        if (signal?.aborted) return;
+        setError("");
+        setOrganization(data.organization);
+      })
+      .catch(error => {
+        if (!signal?.aborted) setError(error.message);
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
 
   useEffect(() => {
-    fetchOrganization();
+    const controller = new AbortController();
+    fetchOrganization(controller.signal);
+    return () => controller.abort();
   }, []);
 
   const handleChange = (e) => {

@@ -1,9 +1,23 @@
 import { Link, NavLink, useMatch, useNavigate } from "react-router-dom";
 import "./Navbar.css";
+import { useRef, useState } from "react";
+import { useFavorites } from "../favorites";
+import { notify } from "../notify";
 
 function Navbar() {
   const navigate = useNavigate();
   const isHome = useMatch("/");
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef(null);
+  const [dark, setDark] = useState(document.documentElement.dataset.theme === "dark");
+  const count = useFavorites().length;
+
+  function switchTheme() {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setDark(!dark);
+    localStorage.setItem("paw:theme", next);
+  }
 
   const token = localStorage.getItem("token");
   const user = JSON.parse(localStorage.getItem("user") || "null");
@@ -11,12 +25,18 @@ function Navbar() {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    notify("Signed out");
 
     navigate("/login");
   };
 
   return (
-    <nav className="navbar" aria-label="Main navigation">
+    <nav className="navbar" aria-label="Main navigation" onKeyDown={event => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        menuButton.current.focus();
+      }
+    }}>
       <Link to="/" className="navbar-logo">
         <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true" fill="currentColor">
           <ellipse cx="6" cy="13" rx="3" ry="4" />
@@ -28,7 +48,18 @@ function Navbar() {
         PawConnect
       </Link>
 
-      <div className="navbar-links">
+      <button className="nav-icon theme-switch" onClick={switchTheme}
+        aria-label={dark ? "Use light mode" : "Use dark mode"} title={dark ? "Light mode" : "Dark mode"}>
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" aria-hidden="true">
+          {dark ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></>
+            : <path d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/>}
+        </svg>
+      </button>
+      <button ref={menuButton} className="nav-icon nav-menu" aria-expanded={open} aria-controls="nav-links"
+        aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
+        {open ? "×" : "☰"}
+      </button>
+      <div id="nav-links" className="navbar-links" data-open={open} onClick={() => setOpen(false)}>
         {!isHome && <NavLink to="/" end>Home</NavLink>}
 
         {!token && (
@@ -70,6 +101,7 @@ function Navbar() {
         {token && user?.role === "admin" && (
           <NavLink to="/admin/dashboard">Admin Dashboard</NavLink>
         )}
+        <NavLink to="/favorites">♡ Favourites ({count})</NavLink>
         {token && (
           <button type="button" onClick={handleLogout} className="logout-btn">
             Logout

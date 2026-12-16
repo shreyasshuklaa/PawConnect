@@ -6,6 +6,9 @@
     <title>PawConnect | Find a Pet</title>
   </head>
   <body>
+    <script>
+      if (localStorage.getItem("paw:theme") === "dark") document.documentElement.dataset.theme = "dark";
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

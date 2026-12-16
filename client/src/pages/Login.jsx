@@ -2,6 +2,8 @@ import { useState } from "react";
 import "./Login.css";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { notify } from "../notify";
+import PasswordInput from "../components/PasswordInput";
 
 function Login() {
   const navigate = useNavigate();
@@ -44,6 +46,7 @@ function Login() {
         localStorage.setItem("user", JSON.stringify(data.user));
       }
 
+      notify("Signed in successfully");
       if (data.user.role === "admin") {
           navigate("/admin/dashboard");
       } else if (data.user.role === "shelter") {
@@ -57,6 +60,7 @@ function Login() {
 
     } catch (error) {
       setError(error.message);
+      notify(error.message, true);
     } finally {
       setLoading(false);
     }
@@ -93,9 +97,9 @@ function Login() {
             <div className="form-group">
               <label htmlFor="password">Password</label>
 
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
+                autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
