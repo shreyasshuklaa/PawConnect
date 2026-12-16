@@ -1,6 +1,16 @@
 const AdoptionApplication = require("../models/AdoptionApplication");
 const Animal = require("../models/Animal");
 const Organization = require("../models/Organization");
+const User = require("../models/User");
+
+const { sendEmail } = require("../utils/sendEmail");
+
+const {
+  adoptionApprovalTemplate,
+} = require("../utils/emailTemplates");
+
+
+// ================= CREATE ADOPTION APPLICATION =================
 
 const createAdoptionApplication = async (req, res) => {
   try {
@@ -39,7 +49,8 @@ const createAdoptionApplication = async (req, res) => {
 
     if (existingApplication) {
       return res.status(409).json({
-        message: "You already have a pending application for this animal",
+        message:
+          "You already have a pending application for this animal",
       });
     }
 
@@ -56,16 +67,23 @@ const createAdoptionApplication = async (req, res) => {
       message: "Adoption application submitted successfully",
       application,
     });
+
   } catch (error) {
+
     res.status(500).json({
       message: "Server error",
       error: error.message,
     });
+
   }
 };
 
+
+// ================= GET ORGANIZATION APPLICATIONS =================
+
 const getOrganizationApplications = async (req, res) => {
   try {
+
     const organization = await Organization.findOne({
       owner: req.user.userId,
     });
@@ -88,17 +106,26 @@ const getOrganizationApplications = async (req, res) => {
       count: applications.length,
       applications,
     });
+
   } catch (error) {
+
     res.status(500).json({
       message: "Server error",
       error: error.message,
     });
+
   }
 };
 
+
+// ================= APPROVE ADOPTION APPLICATION =================
+
 const approveAdoptionApplication = async (req, res) => {
   try {
-    const application = await AdoptionApplication.findById(req.params.id);
+
+    const application = await AdoptionApplication.findById(
+      req.params.id
+    );
 
     if (!application) {
       return res.status(404).json({
@@ -134,34 +161,195 @@ const approveAdoptionApplication = async (req, res) => {
       });
     }
 
-    // Update application
-    application.status = "approved";
-    application.reviewedAt = new Date();
+    // Approve application with duplicate approval protection
+    const approvedApplication =
+      await AdoptionApplication.findOneAndUpdate(
+        {
+          _id: application._id,
+          status: "pending",
+        },
+        {
+          $set: {
+            status: "approved",
+            reviewedAt: new Date(),
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+        }
+      );
 
-    await application.save();
+    if (!approvedApplication) {
+      return res.status(409).json({
+        message: "This application has already been processed",
+      });
+    }
 
-    // Update animal
+    // Existing adoption workflow
     animal.adoptionStatus = "adopted";
 
     await animal.save();
 
+
+    // ================= AUTOMATIC APPROVAL EMAIL =================
+
+    let emailStatus = "not_sent";
+
+    try {
+
+      // Prevent duplicate email sending
+      const emailApplication =
+        await AdoptionApplication.findOneAndUpdate(
+          {
+            _id: approvedApplication._id,
+
+            approvalEmailStatus: {
+              $nin: ["sending", "sent"],
+            },
+          },
+          {
+            $set: {
+              approvalEmailStatus: "sending",
+              approvalEmailError: "",
+            },
+          },
+          {
+            new: true,
+          }
+        );
+
+      if (emailApplication) {
+
+        // Find adopter's registered name and email
+        const adopter = await User.findById(
+          approvedApplication.applicant
+        ).select("name email");
+
+        if (!adopter || !adopter.email) {
+          throw new Error("Adopter email address not found");
+        }
+
+        // Generate professional email template
+        const emailContent = adoptionApprovalTemplate({
+          adopter,
+          animal,
+          organization,
+          application: approvedApplication,
+        });
+
+        // Send email to adopter
+        await sendEmail({
+          to: adopter.email,
+          subject: emailContent.subject,
+          html: emailContent.html,
+          text: emailContent.text,
+        });
+
+        // Update email notification status
+        await AdoptionApplication.findByIdAndUpdate(
+          approvedApplication._id,
+          {
+            $set: {
+              approvalEmailStatus: "sent",
+              approvalEmailSentAt: new Date(),
+              approvalEmailError: "",
+            },
+          }
+        );
+
+        emailStatus = "sent";
+
+        console.log(
+          "PawConnect adoption approval email sent successfully"
+        );
+
+      } else {
+
+        const existingEmailStatus =
+          await AdoptionApplication.findById(
+            approvedApplication._id
+          ).select("approvalEmailStatus");
+
+        emailStatus =
+          existingEmailStatus?.approvalEmailStatus ||
+          "not_sent";
+
+      }
+
+    } catch (emailError) {
+
+      emailStatus = "failed";
+
+      console.error(
+        "PawConnect approval email failed:",
+        emailError.message
+      );
+
+      // Email failure must not cancel adoption approval
+      try {
+
+        await AdoptionApplication.findByIdAndUpdate(
+          approvedApplication._id,
+          {
+            $set: {
+              approvalEmailStatus: "failed",
+              approvalEmailError:
+                "Approval email processing failed",
+            },
+          }
+        );
+
+      } catch (trackingError) {
+
+        console.error(
+          "Unable to update email notification status:",
+          trackingError.message
+        );
+
+      }
+
+    }
+
+    // Fetch latest application details
+    const updatedApplication =
+      await AdoptionApplication.findById(
+        approvedApplication._id
+      );
+
+    // Successful approval response
     res.status(200).json({
       message: "Adoption application approved successfully",
-      application,
+
+      application:
+        updatedApplication || approvedApplication,
+
       animal,
+
+      emailNotification: {
+        status: emailStatus,
+      },
     });
+
   } catch (error) {
+
     res.status(500).json({
       message: "Server error",
       error: error.message,
     });
+
   }
 };
 
 
+// ================= REJECT ADOPTION APPLICATION =================
+
 const rejectAdoptionApplication = async (req, res) => {
   try {
-    const application = await AdoptionApplication.findById(req.params.id);
+
+    const application = await AdoptionApplication.findById(
+      req.params.id
+    );
 
     if (!application) {
       return res.status(404).json({
@@ -189,25 +377,51 @@ const rejectAdoptionApplication = async (req, res) => {
     }
 
     // Update application
-    application.status = "rejected";
-    application.reviewedAt = new Date();
+    const rejectedApplication =
+      await AdoptionApplication.findOneAndUpdate(
+        {
+          _id: application._id,
+          status: "pending",
+        },
+        {
+          $set: {
+            status: "rejected",
+            reviewedAt: new Date(),
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+        }
+      );
 
-    await application.save();
+    if (!rejectedApplication) {
+      return res.status(409).json({
+        message: "This application has already been processed",
+      });
+    }
 
     res.status(200).json({
       message: "Adoption application rejected successfully",
-      application,
+      application: rejectedApplication,
     });
+
   } catch (error) {
+
     res.status(500).json({
       message: "Server error",
       error: error.message,
     });
+
   }
 };
 
+
+// ================= GET MY APPLICATIONS =================
+
 const getMyApplications = async (req, res) => {
   try {
+
     const applications = await AdoptionApplication.find({
       applicant: req.user.userId,
     })
@@ -220,13 +434,19 @@ const getMyApplications = async (req, res) => {
       count: applications.length,
       applications,
     });
+
   } catch (error) {
+
     res.status(500).json({
       message: "Server error",
       error: error.message,
     });
+
   }
 };
+
+
+// ================= EXPORT CONTROLLERS =================
 
 module.exports = {
   createAdoptionApplication,

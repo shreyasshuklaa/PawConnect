@@ -2,6 +2,35 @@ const mongoose = require("mongoose");
 const Animal = require("../models/Animal");
 const Organization = require("../models/Organization");
 
+// Validate image URLs
+const validateImages = (images) => {
+  return (
+    Array.isArray(images) &&
+    images.length <= 10 &&
+    images.every((image) => {
+      if (typeof image !== "string") return false;
+
+      try {
+        const url = new URL(image);
+        return ["http:", "https:"].includes(url.protocol);
+      } catch {
+        return false;
+      }
+    })
+  );
+};
+
+// Escape special characters in search
+const escapeRegex = (value) => {
+  return String(value)
+    .trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+// ========================================
+// CREATE ANIMAL
+// ========================================
+
 const createAnimal = async (req, res) => {
   try {
     const {
@@ -11,43 +40,57 @@ const createAnimal = async (req, res) => {
       age,
       gender,
       description,
-      images,
+      images = [],
       location,
-      
     } = req.body;
 
-
     const organization = await Organization.findOne({
-  owner: req.user.userId,
-});
+      owner: req.user.userId,
+    });
 
-if (!organization) {
-  return res.status(404).json({
-    message: "Organization not found",
-  });
-}
+    if (!organization) {
+      return res.status(404).json({
+        message: "Organization not found",
+      });
+    }
 
-if (organization.verificationStatus !== "approved") {
-  return res.status(403).json({
-    message: "Organization is not approved yet",
-  });
-}
+    if (organization.verificationStatus !== "approved") {
+      return res.status(403).json({
+        message: "Organization is not approved yet",
+      });
+    }
 
-
-
-    // 1. Check required fields
+    // Required fields validation
     if (!name || !species || age === undefined || !gender) {
       return res.status(400).json({
         message: "Name, species, age and gender are required",
       });
     }
 
-    // 2. Create animal
+    // Age validation
+    if (
+      age === null ||
+      age === "" ||
+      !Number.isFinite(Number(age)) ||
+      Number(age) < 0
+    ) {
+      return res.status(400).json({
+        message: "Please enter a valid animal age",
+      });
+    }
+
+    // Image validation
+    if (!validateImages(images)) {
+      return res.status(400).json({
+        message: "Provide up to 10 valid HTTP or HTTPS image URLs",
+      });
+    }
+
     const animal = await Animal.create({
       name,
       species,
       breed,
-      age,
+      age: Number(age),
       gender,
       description,
       images,
@@ -55,18 +98,22 @@ if (organization.verificationStatus !== "approved") {
       organization: organization._id,
     });
 
-    // 3. Send response
-    res.status(201).json({
+    return res.status(201).json({
       message: "Animal created successfully",
       animal,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
+    console.error("Create animal error:", error);
+
+    return res.status(500).json({
+      message: "Failed to create animal",
     });
   }
 };
+
+// ========================================
+// GET ALL ANIMALS
+// ========================================
 
 const getAnimals = async (req, res) => {
   try {
@@ -76,11 +123,13 @@ const getAnimals = async (req, res) => {
       location,
       adoptionStatus,
       breed,
+      search,
+      name,
     } = req.query;
 
     const filter = {};
 
-    // Shelter should only see animals belonging to its organization
+    // Shelter can only see its own animals
     if (req.user?.role === "shelter") {
       const organization = await Organization.findOne({
         owner: req.user.userId,
@@ -95,21 +144,27 @@ const getAnimals = async (req, res) => {
       filter.organization = organization._id;
     }
 
-    // Filters
-    if (species) {
-      filter.species = species;
+    // Species filter
+    if (typeof species === "string" && species.trim()) {
+      filter.species = species.trim();
     }
 
-    if (gender) {
-      filter.gender = gender;
+    // Gender filter
+    if (typeof gender === "string" && gender.trim()) {
+      filter.gender = gender.trim();
     }
 
-    if (location || breed) {
-      const searchTerm = location || breed;
+    // Advanced search
+    const rawSearch = search || name || location || breed;
+
+    if (typeof rawSearch === "string" && rawSearch.trim()) {
+      const searchTerm = escapeRegex(
+        rawSearch.slice(0, 100)
+      );
 
       filter.$or = [
         {
-          location: {
+          name: {
             $regex: searchTerm,
             $options: "i",
           },
@@ -120,46 +175,81 @@ const getAnimals = async (req, res) => {
             $options: "i",
           },
         },
+        {
+          location: {
+            $regex: searchTerm,
+            $options: "i",
+          },
+        },
+        {
+          species: {
+            $regex: searchTerm,
+            $options: "i",
+          },
+        },
       ];
     }
 
-    if (adoptionStatus) {
-      filter.adoptionStatus = adoptionStatus;
+    // Adoption status filter
+    if (
+      typeof adoptionStatus === "string" &&
+      adoptionStatus.trim()
+    ) {
+      filter.adoptionStatus = adoptionStatus.trim();
     }
 
     // Pagination
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const page = Math.max(
+      1,
+      parseInt(req.query.page, 10) || 1
+    );
+
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(req.query.limit, 10) || 10)
+    );
+
     const skip = (page - 1) * limit;
 
-    const animals = await Animal.find(filter)
-      .skip(skip)
-      .limit(limit);
+    const [animals, totalAnimals] = await Promise.all([
+      Animal.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
 
-    res.status(200).json({
+      Animal.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
       message: "Animals fetched successfully",
       count: animals.length,
+      totalAnimals,
+      totalPages: Math.ceil(totalAnimals / limit),
       page,
       limit,
       animals,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
+    console.error("Fetch animals error:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch animals",
     });
   }
 };
 
+// ========================================
+// GET ANIMAL BY ID
+// ========================================
 
 const getAnimalById = async (req, res) => {
   try {
-    
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-  return res.status(400).json({
-    message: "Invalid animal ID",
-  });
-  }
+      return res.status(400).json({
+        message: "Invalid animal ID",
+      });
+    }
+
     const animal = await Animal.findById(req.params.id);
 
     if (!animal) {
@@ -168,26 +258,31 @@ const getAnimalById = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Animal fetched successfully",
       animal,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
+    console.error("Fetch animal details error:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch animal details",
     });
   }
 };
 
+// ========================================
+// UPDATE ANIMAL
+// ========================================
 
 const updateAnimal = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-        return res.status(400).json({
+      return res.status(400).json({
         message: "Invalid animal ID",
-     });
+      });
     }
+
     const animal = await Animal.findById(req.params.id);
 
     if (!animal) {
@@ -196,49 +291,113 @@ const updateAnimal = async (req, res) => {
       });
     }
 
+    // Ownership verification
     if (req.user.role !== "admin") {
       const organization = await Organization.findOne({
-      _id: animal.organization,
-      owner: req.user.userId,
+        _id: animal.organization,
+        owner: req.user.userId,
+      });
+
+      if (!organization) {
+        return res.status(403).json({
+          message: "You can only update your own animals",
+        });
+      }
+    }
+
+    // Only permitted fields can be updated
+    const allowedFields = [
+      "name",
+      "species",
+      "breed",
+      "age",
+      "gender",
+      "description",
+      "images",
+      "location",
+      "adoptionStatus",
+    ];
+
+    const updateData = {};
+
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
     });
 
-  if (!organization) {
-    return res.status(403).json({
-      message: "You can only update your own animals",
-    });
-  }
-}
+    // Validate updated images
+    if (
+      updateData.images !== undefined &&
+      !validateImages(updateData.images)
+    ) {
+      return res.status(400).json({
+        message: "Provide up to 10 valid HTTP or HTTPS image URLs",
+      });
+    }
 
+    // Validate updated age
+    if (updateData.age !== undefined) {
+      if (
+        updateData.age === null ||
+        updateData.age === "" ||
+        !Number.isFinite(Number(updateData.age)) ||
+        Number(updateData.age) < 0
+      ) {
+        return res.status(400).json({
+          message: "Please enter a valid animal age",
+        });
+      }
 
+      updateData.age = Number(updateData.age);
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        message: "No valid fields provided for update",
+      });
+    }
 
     const updatedAnimal = await Animal.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      { $set: updateData },
       {
         new: true,
         runValidators: true,
       }
     );
 
-    res.status(200).json({
+    if (!updatedAnimal) {
+      return res.status(404).json({
+        message: "Animal not found",
+      });
+    }
+
+    return res.status(200).json({
       message: "Animal updated successfully",
       animal: updatedAnimal,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
+    console.error("Update animal error:", error);
+
+    return res.status(500).json({
+      message: "Failed to update animal",
     });
   }
 };
 
+// ========================================
+// DELETE ANIMAL
+// ========================================
+
 const deleteAnimal = async (req, res) => {
   try {
-     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-        return res.status(400).json({
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
         message: "Invalid animal ID",
-     });
-  }
+      });
+    }
+
     const animal = await Animal.findById(req.params.id);
 
     if (!animal) {
@@ -246,33 +405,38 @@ const deleteAnimal = async (req, res) => {
         message: "Animal not found",
       });
     }
+
+    // Ownership verification
     if (req.user.role !== "admin") {
       const organization = await Organization.findOne({
-      _id: animal.organization,
-      owner: req.user.userId,
-  });
+        _id: animal.organization,
+        owner: req.user.userId,
+      });
 
-  if (!organization) {
-    return res.status(403).json({
-      message: "You can only delete your own animals",
-    });
-  }
-}
-
-
+      if (!organization) {
+        return res.status(403).json({
+          message: "You can only delete your own animals",
+        });
+      }
+    }
 
     await Animal.findByIdAndDelete(req.params.id);
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Animal deleted successfully",
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
+    console.error("Delete animal error:", error);
+
+    return res.status(500).json({
+      message: "Failed to delete animal",
     });
   }
 };
+
+// ========================================
+// GET SHELTER'S OWN ANIMALS
+// ========================================
 
 const getMyAnimals = async (req, res) => {
   try {
@@ -290,18 +454,23 @@ const getMyAnimals = async (req, res) => {
       organization: organization._id,
     }).sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Your animals fetched successfully",
       count: animals.length,
       animals,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
+    console.error("Fetch shelter animals error:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch your animals",
     });
   }
 };
+
+// ========================================
+// EXPORT CONTROLLERS
+// ========================================
 
 module.exports = {
   createAnimal,
@@ -309,5 +478,5 @@ module.exports = {
   getAnimalById,
   updateAnimal,
   deleteAnimal,
-  getMyAnimals
+  getMyAnimals,
 };

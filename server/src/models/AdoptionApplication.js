@@ -40,6 +40,25 @@ const adoptionApplicationSchema = new mongoose.Schema(
     reviewedAt: {
       type: Date,
     },
+
+    // ================= EMAIL NOTIFICATION =================
+
+    approvalEmailStatus: {
+      type: String,
+      enum: ["not_sent", "sending", "sent", "failed"],
+      default: "not_sent",
+    },
+
+    approvalEmailSentAt: {
+      type: Date,
+      default: null,
+    },
+
+    approvalEmailError: {
+      type: String,
+      default: "",
+      select: false,
+    },
   },
   {
     timestamps: true,

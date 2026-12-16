@@ -1,16 +1,78 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import PetCard from "../components/PetCard";
-import "./Home.css";
 import Footer from "../components/Footer";
+import "./Home.css";
 
 function Home() {
+
+  const [featuredPets, setFeaturedPets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch featured pets from database
+  useEffect(() => {
+
+    const controller = new AbortController();
+
+    const fetchFeaturedPets = async () => {
+
+      try {
+
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          "http://localhost:5000/api/animals?adoptionStatus=available&limit=3&page=1",
+          {
+            signal: controller.signal,
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.message || "Unable to load featured pets."
+          );
+        }
+
+        setFeaturedPets(
+          (data.animals || []).slice(0, 3)
+        );
+
+      } catch (error) {
+
+        if (error.name !== "AbortError") {
+          setError(error.message);
+        }
+
+      } finally {
+
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+
+      }
+    };
+
+    fetchFeaturedPets();
+
+    return () => controller.abort();
+
+  }, []);
+
   return (
+
     <div className="home-page">
+
       <Navbar />
 
       {/* ================= HERO SECTION ================= */}
+
       <section className="hero">
+
         <div className="hero-content">
 
           <span className="hero-badge">
@@ -30,6 +92,7 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
+
             <Link to="/animals" className="primary-btn">
               Find a Pet →
             </Link>
@@ -37,172 +100,57 @@ function Home() {
             <Link to="/register" className="secondary-btn">
               Join PawConnect
             </Link>
+
           </div>
 
           <div className="hero-trust">
+
             <span>✓ Trusted Shelters</span>
             <span>✓ Verified Listings</span>
             <span>✓ Adoption Support</span>
+
           </div>
 
         </div>
 
         <div className="hero-visual">
+
           <div className="hero-circle">
             🐕
           </div>
+
         </div>
+
       </section>
 
       {/* ================= STATS SECTION ================= */}
-<section className="stats-section">
 
-  <div className="stat-item">
-    <h3>500+</h3>
-    <p>Animals Rescued</p>
-  </div>
+      <section className="stats-section">
 
-  <div className="stat-item">
-    <h3>120+</h3>
-    <p>Trusted Shelters</p>
-  </div>
+        <div className="stat-item">
+          <h3>500+</h3>
+          <p>Animals Rescued</p>
+        </div>
 
-  <div className="stat-item">
-    <h3>300+</h3>
-    <p>Successful Adoptions</p>
-  </div>
+        <div className="stat-item">
+          <h3>120+</h3>
+          <p>Trusted Shelters</p>
+        </div>
 
-  <div className="stat-item">
-    <h3>1000+</h3>
-    <p>Happy Users</p>
-  </div>
+        <div className="stat-item">
+          <h3>300+</h3>
+          <p>Successful Adoptions</p>
+        </div>
 
-</section>
+        <div className="stat-item">
+          <h3>1000+</h3>
+          <p>Happy Users</p>
+        </div>
 
-{/* ================= HOW IT WORKS ================= */}
-<section className="how-it-works">
-
-  <div className="section-heading">
-    <span>Simple & Easy</span>
-    <h2>How PawConnect Works</h2>
-    <p>
-      Finding a loving companion has never been easier.
-    </p>
-  </div>
-
-  <div className="steps-container">
-
-    <div className="step-card">
-      <div className="step-icon">🔍</div>
-      <span className="step-number">01</span>
-      <h3>Find a Pet</h3>
-      <p>
-        Browse pets from trusted shelters and find
-        the one that matches your heart.
-      </p>
-    </div>
-
-    <div className="step-card">
-      <div className="step-icon">📝</div>
-      <span className="step-number">02</span>
-      <h3>Apply for Adoption</h3>
-      <p>
-        Submit a simple adoption application and
-        tell the shelter why you are a good match.
-      </p>
-    </div>
-
-    <div className="step-card">
-      <div className="step-icon">❤️</div>
-      <span className="step-number">03</span>
-      <h3>Bring Them Home</h3>
-      <p>
-        Connect with the shelter, complete the process,
-        and give your new friend a forever home.
-      </p>
-    </div>
-
-  </div>
-
-</section>
-
-{/* ================= SHELTER CTA ================= */}
-<section className="shelter-section">
-
-  <div className="shelter-content">
-
-    <span className="shelter-badge">
-      For Shelters & NGOs
-    </span>
-
-    <h2>
-      Help More Animals Find
-      <span> Loving Homes.</span>
-    </h2>
-
-    <p>
-      Join PawConnect and reach more potential adopters.
-      Manage your animal listings, receive adoption applications,
-      and make the adoption process easier.
-    </p>
-
-    <div className="shelter-features">
-      <div>✓ Create animal listings</div>
-      <div>✓ Manage adoption applications</div>
-      <div>✓ Connect with potential adopters</div>
-    </div>
-
-    <Link to="/register" className="shelter-btn">
-      Register Your Shelter →
-    </Link>
-
-  </div>
-
-  <div className="shelter-visual">
-    🏠🐕
-  </div>
-
-</section>
-
-
-{/* ================= ABOUT PAWCONNECT ================= */}
-<section className="about-section">
-
-  <div className="about-visual">
-    🐾❤️
-  </div>
-
-  <div className="about-content">
-
-    <span>ABOUT PAWCONNECT</span>
-
-    <h2>
-      Connecting Paws With
-      <span> People Who Care.</span>
-    </h2>
-
-    <p>
-      PawConnect is a platform built to make animal adoption
-      simpler, safer and more accessible.
-    </p>
-
-    <p>
-      We connect adopters with trusted shelters and rescue
-      organizations, helping animals find caring forever homes.
-    </p>
-
-    <Link to="/animals" className="about-btn">
-      Explore Available Pets →
-    </Link>
-
-  </div>
-
-</section>
-
-
-
+      </section>
 
       {/* ================= FEATURED PETS ================= */}
+
       <section className="featured-pets">
 
         <h2>Meet Our Featured Pets</h2>
@@ -211,30 +159,63 @@ function Home() {
           These lovely animals are waiting for a loving forever home.
         </p>
 
-        <div className="pet-grid">
+        {/* Loading State */}
 
-          <PetCard
-            name="Bruno"
-            species="Dog"
-            age={2}
-            location="Ghaziabad"
-          />
+        {loading && (
+          <p role="status">
+            Loading featured pets...
+          </p>
+        )}
 
-          <PetCard
-            name="Milo"
-            species="Cat"
-            age={1}
-            location="Delhi"
-          />
+        {/* Error State */}
 
-          <PetCard
-            name="Rocky"
-            species="Dog"
-            age={3}
-            location="Noida"
-          />
+        {!loading && error && (
+          <p role="alert">
+            {error}
+          </p>
+        )}
 
-        </div>
+        {/* Empty State */}
+
+        {!loading &&
+          !error &&
+          featuredPets.length === 0 && (
+
+            <p>
+              No pets are currently available.
+              Please check back soon.
+            </p>
+
+        )}
+
+        {/* Dynamic Pet Cards */}
+
+        {!loading &&
+          !error &&
+          featuredPets.length > 0 && (
+
+            <div className="pet-grid">
+
+              {featuredPets.map((animal) => (
+
+                <PetCard
+                  key={animal._id}
+                  id={animal._id}
+                  name={animal.name}
+                  species={animal.species}
+                  breed={animal.breed}
+                  age={animal.age}
+                  gender={animal.gender}
+                  location={animal.location}
+                  image={animal.images?.[0] || ""}
+                  adoptionStatus={animal.adoptionStatus}
+                />
+
+              ))}
+
+            </div>
+
+        )}
 
         <Link to="/animals" className="view-all-btn">
           View All Pets →
@@ -242,39 +223,197 @@ function Home() {
 
       </section>
 
+      {/* ================= HOW IT WORKS ================= */}
+
+      <section className="how-it-works">
+
+        <div className="section-heading">
+
+          <span>Simple & Easy</span>
+
+          <h2>How PawConnect Works</h2>
+
+          <p>
+            Finding a loving companion has never been easier.
+          </p>
+
+        </div>
+
+        <div className="steps-container">
+
+          {/* STEP 1: FIND A PET */}
+
+          <Link
+            to="/animals"
+            className="step-card step-card-link"
+          >
+
+            <div className="step-icon">🔍</div>
+
+            <span className="step-number">01</span>
+
+            <h3>Find a Pet</h3>
+
+            <p>
+              Browse pets from trusted shelters and find
+              the one that matches your heart.
+            </p>
+
+          </Link>
+
+          {/* STEP 2: APPLY FOR ADOPTION */}
+
+          <Link
+            to="/animals"
+            className="step-card step-card-link"
+          >
+
+            <div className="step-icon">📝</div>
+
+            <span className="step-number">02</span>
+
+            <h3>Apply for Adoption</h3>
+
+            <p>
+              Submit a simple adoption application and
+              tell the shelter why you are a good match.
+            </p>
+
+          </Link>
+
+          {/* STEP 3: BRING THEM HOME */}
+
+          <Link
+            to="/adopter/applications"
+            className="step-card step-card-link"
+          >
+
+            <div className="step-icon">❤️</div>
+
+            <span className="step-number">03</span>
+
+            <h3>Bring Them Home</h3>
+
+            <p>
+              Connect with the shelter, complete the process,
+              and give your new friend a forever home.
+            </p>
+
+          </Link>
+
+        </div>
+
+      </section>
+
+      {/* ================= SHELTER CTA ================= */}
+
+      <section className="shelter-section">
+
+        <div className="shelter-content">
+
+          <span className="shelter-badge">
+            For Shelters & NGOs
+          </span>
+
+          <h2>
+            Help More Animals Find
+            <span> Loving Homes.</span>
+          </h2>
+
+          <p>
+            Join PawConnect and reach more potential adopters.
+            Manage your animal listings, receive adoption applications,
+            and make the adoption process easier.
+          </p>
+
+          <div className="shelter-features">
+
+            <div>✓ Create animal listings</div>
+
+            <div>✓ Manage adoption applications</div>
+
+            <div>✓ Connect with potential adopters</div>
+
+          </div>
+
+          <Link to="/register" className="shelter-btn">
+            Register Your Shelter →
+          </Link>
+
+        </div>
+
+        <div className="shelter-visual">
+          🏠🐕
+        </div>
+
+      </section>
+
+      {/* ================= ABOUT PAWCONNECT ================= */}
+
+      <section className="about-section">
+
+        <div className="about-visual">
+          🐾❤️
+        </div>
+
+        <div className="about-content">
+
+          <span>ABOUT PAWCONNECT</span>
+
+          <h2>
+            Connecting Paws With
+            <span> People Who Care.</span>
+          </h2>
+
+          <p>
+            PawConnect is a platform built to make animal adoption
+            simpler, safer and more accessible.
+          </p>
+
+          <p>
+            We connect adopters with trusted shelters and rescue
+            organizations, helping animals find caring forever homes.
+          </p>
+
+          <Link to="/animals" className="about-btn">
+            Explore Available Pets →
+          </Link>
+
+        </div>
+
+      </section>
 
       {/* ================= FINAL CTA ================= */}
-<section className="final-cta">
 
-  <div className="final-cta-content">
+      <section className="final-cta">
 
-    <span>MAKE A DIFFERENCE</span>
+        <div className="final-cta-content">
 
-    <h2>
-      One Adoption Can
-      <br />
-      <strong>Change Two Lives.</strong>
-    </h2>
+          <span>MAKE A DIFFERENCE</span>
 
-    <p>
-      Give an animal a second chance and bring a new
-      companion into your life.
-    </p>
+          <h2>
+            One Adoption Can
+            <br />
+            <strong>Change Two Lives.</strong>
+          </h2>
 
-    <Link to="/animals" className="cta-btn">
-      Start Your Adoption Journey →
-    </Link>
+          <p>
+            Give an animal a second chance and bring a new
+            companion into your life.
+          </p>
 
-  </div>
+          <Link to="/animals" className="cta-btn">
+            Start Your Adoption Journey →
+          </Link>
 
-</section>
-<Footer />
+        </div>
+
+      </section>
+
+      <Footer />
 
     </div>
   );
 }
-
-
-
 
 export default Home;
