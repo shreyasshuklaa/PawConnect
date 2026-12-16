@@ -283,7 +283,7 @@
 .animals-empty-state button,
 .animals-error-state button {
   padding: 12px 24px;
-  background: #16a34a;
+  background: var(--action);
   color: white;
   border: none;
   border-radius: 8px;
@@ -309,7 +309,7 @@
 
 .animals-pagination button {
   padding: 12px 22px;
-  background: #16a34a;
+  background: var(--action);
   color: white;
   border: none;
   border-radius: 8px;
@@ -319,7 +319,7 @@
 }
 
 .animals-pagination button:hover:not(:disabled) {
-  background: #15803d;
+  background: #a63a04;
 }
 
 .animals-pagination button:disabled {

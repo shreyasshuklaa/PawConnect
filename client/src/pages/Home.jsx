@@ -113,12 +113,16 @@ function Home() {
 
         </div>
 
-        <div className="hero-visual">
-
-          <div className="hero-circle">
-            🐕
+        <div className="hero-visual" aria-hidden="true">
+          <div className="puppy">
+            <div className="puppy-body" />
+            <div className="puppy-head">
+              <i className="ear" /><i className="ear right" />
+              <i className="eye" /><i className="eye right" />
+              <div className="muzzle"><i /></div>
+            </div>
+            <i className="paw" /><i className="paw right" />
           </div>
-
         </div>
 
       </section>

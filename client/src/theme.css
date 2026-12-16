@@ -1,0 +1,198 @@
+/* Shared PawConnect surfaces and controls */
+:root {
+  --ink: #35231d;
+  --accent: #e85d04;
+  --action: #bf4506;
+  --line: #efdfd3;
+  --cream: #fff7f0;
+  --lift: 0 12px 32px #7334070d;
+}
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+}
+#root :is(.auth-page,.register-page,.adoption-page,.animal-details-page,
+  .adopter-applications-page,.shelter-dashboard-page,.shelter-animals-page,
+  .shelter-applications-page,.admin-dashboard,.animals-header) {
+  background: linear-gradient(135deg,var(--cream),#fffdf9);
+}
+#root :is(.auth-card,.register-card,.adoption-card,.details-content,
+  .organization-status-card,.organization-card,.dashboard-card,.admin-stat-card,
+  .admin-organizations-section,.application-card,.adopter-application-card,
+  .add-animal-section,.shelter-animal-card,.pet-card,.step-card) {
+  background-color: white;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--lift);
+}
+#root :is(.dashboard-card,.pet-card,.step-card):hover {
+  border-color: #f7b584;
+  box-shadow: 0 16px 38px #9943101c;
+}
+#root :is(h1,h2,h3) { letter-spacing: -.035em; }
+#root :is(h1,.dashboard-card h2,.pet-info h3,.animals-header h1,
+  .organization-title h2,.application-card h2,.admin-stat-card h3) { color: var(--ink); }
+#root :is(input,textarea,select) {
+  border-color: var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+}
+#root :is(input,textarea,select):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px #e85d041c;
+}
+#root :is(a,button):focus-visible {
+  outline: 3px solid #9d3900;
+  outline-offset: 4px;
+}
+#root :is(.primary-btn,.register-btn,.auth-btn,.register-submit-btn,.add-animal-btn,
+  .submit-adoption-btn,.admin-refresh-btn,.animal-search button[type=submit],
+  .view-all-btn,.about-btn,.details-info a,.organization-form button[type=submit]) {
+  background: var(--action);
+  color: white;
+  border-radius: 14px;
+  box-shadow: 0 5px 12px #b944071c;
+}
+#root :is(.primary-btn,.register-btn,.auth-btn,.register-submit-btn,.add-animal-btn,
+  .submit-adoption-btn,.admin-refresh-btn,.animal-search button[type=submit],
+  .view-all-btn,.about-btn,.details-info a,.organization-form button[type=submit]):hover {
+  background: #a63a04;
+}
+#root .navbar {
+  padding: 18px 7%;
+  gap: 16px;
+  border-color: var(--line);
+}
+#root .navbar-logo { color: var(--ink); letter-spacing: -.8px; }
+.navbar-links { font-weight: 600; }
+@media (max-width: 850px) {
+  #root .navbar { flex-direction: column; padding: 14px 12px; gap: 8px; }
+  .navbar-links { flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .navbar-links :is(a,button) { font-size: 14px; padding: 10px clamp(4px, 2vw, 12px); }
+}
+
+/* Landing page */
+.home-page .hero {
+  min-height: 0;
+  padding-block: clamp(44px,6vw,100px);
+  background: radial-gradient(ellipse at 80% 55%,#ffe5cc,transparent 50%),var(--cream);
+}
+.hero-content { flex: 1; }
+.hero-content h1 { font-size: clamp(40px,5.6vw,84px); }
+.hero-content p { max-width: 46ch; color: #695248; }
+.hero-badge { color: #a84008; border: 1px solid #ffdfc3; }
+.secondary-btn { border-radius: 14px; color: var(--action); }
+.secondary-btn:hover { background: var(--action); }
+.stats-section { padding-block: 20px; border-color: var(--line); }
+.stat-item + .stat-item { border-left: 1px solid var(--line); }
+.stat-item h3 { color: var(--action); }
+.home-page .how-it-works { background: var(--cream); }
+@media (max-width: 900px) {
+  .hero-trust { flex-direction: row; gap: 8px 16px; }
+  .hero-visual { margin-top: 28px; }
+  .stat-item + .stat-item { border: 0; }
+  .stat-item { padding: 10px 2px; }
+}
+
+/* Layered puppy illustration. All proportions follow the disc. */
+.home-page .hero-visual {
+  position: relative;
+  width: min(39vw,520px);
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%,#ffeab0,#ffae5e 60%,#f67831);
+  box-shadow: inset 0 5px 10px #ffffff80,0 24px 38px -20px #b94b1459;
+  container-type: inline-size;
+}
+@media (max-width: 900px) {
+  .home-page .hero-visual { width: min(78vw,380px); }
+}
+.hero-visual::after,.hero-visual::before {
+  position: absolute;
+  content: "♥";
+  font: bold 15cqw/1 "Segoe UI",sans-serif;
+  top: 5%;
+  right: 6%;
+  color: #f45132;
+  text-shadow: 0 3px #bc371a,0 8px 10px #ac420a44;
+  transform: rotate(18deg);
+}
+.hero-visual::before {
+  content: "✦";
+  top: 22%;
+  left: 0;
+  right: auto;
+  color: white;
+  transform: rotate(-14deg);
+}
+.puppy,.puppy *,.puppy ::before,.puppy ::after {
+  position: absolute;
+  border-radius: 50%;
+}
+.puppy { inset: 0; }
+.puppy-body {
+  inset: 58% 24% 5%;
+  background: radial-gradient(ellipse at 50% 90%,#fff7dd 35%,#e5b68a 40%,#e5994a 42%,#934018 80%);
+  box-shadow: 0 3cqw 3cqw #8b3a1566;
+}
+.puppy-body::after {
+  content: "";
+  inset: 12% 8% 55%;
+  background: linear-gradient(#8b200a,#ef4928);
+}
+.puppy-head {
+  inset: 15% 19% 31%;
+  background: radial-gradient(ellipse at 50% 0%,#fff2cd 0 13%,transparent 14%),
+    radial-gradient(circle at 37% 23%,#ffe4a4,#f9b658 53%,#c36a29 83%);
+  transform: rotate(-8deg);
+  box-shadow: inset 0 1cqw 2cqw #fff9cd80,0 3cqw 3cqw #78341055;
+}
+.ear {
+  inset: 4% 78% 30% -10%;
+  background: radial-gradient(ellipse at 32% 30%,#ce7540,#883918 72%);
+  border-radius: 65% 35% 55% 45%;
+  transform: rotate(24deg);
+  box-shadow: 1cqw 2cqw 2cqw #79300744;
+}
+.ear.right { left: 78%; right: -10%; transform: scaleX(-1) rotate(24deg); }
+.eye {
+  inset: 40% 64% 40% 22%;
+  background: radial-gradient(circle at 32% 26%,white 12%,transparent 14%),
+    radial-gradient(circle at 68% 65%,white 4%,transparent 7%),
+    radial-gradient(#1e1010 45%,#66351e 72%);
+  box-shadow: 0 .5cqw .5cqw #fff1bb;
+}
+.eye.right { left: 64%; right: 22%; }
+.muzzle {
+  inset: 52% 24% 2%;
+  background: radial-gradient(ellipse at 45% 26%,white,#ffeac4 66%,#dea36c);
+  box-shadow: 0 1cqw 2cqw #8c3c1044;
+}
+.muzzle::before {
+  content: "";
+  inset: 8% 32% 58%;
+  border-radius: 50% 50% 65% 65%;
+  background: radial-gradient(ellipse at 35% 20%,#947765,#38221c 38%,#221210);
+}
+.muzzle i {
+  inset: 51% 31% 12%;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: radial-gradient(ellipse at center bottom,#ff8884 46%,#672924 50%);
+}
+.paw {
+  inset: 75% 56% 6% 21%;
+  background: radial-gradient(ellipse at 40% 30%,#fffdf1,#ffe4b4 60%,#ce884b);
+  box-shadow: 0 2cqw 2cqw #79300740;
+}
+.paw.right { left: 56%; right: 21%; }
+.paw::after {
+  content: "";
+  inset: 64% 31% 4%;
+  border-inline: .5cqw solid #d99b60;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .puppy-head { transition: transform .45s ease; }
+  .hero-visual:hover .puppy-head { transform: translateY(-3%) rotate(7deg); }
+}
