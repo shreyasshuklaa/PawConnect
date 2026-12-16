@@ -12,6 +12,10 @@ const protect = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 
 const router = express.Router();
+const { directory, profile } = require("../controllers/adminShelters");
+
+router.get("/", protect, authorizeRoles("admin"), directory);
+router.get("/shelters/:id", protect, authorizeRoles("admin"), profile);
 
 router.post(
   "/",

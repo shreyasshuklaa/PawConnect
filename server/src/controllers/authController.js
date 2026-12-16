@@ -13,6 +13,10 @@ const registerUser = async (req, res) => {
       });
     }
 
+    if (role !== undefined && !["adopter", "shelter"].includes(role)) {
+      return res.status(400).json({ message: "Choose adopter or shelter." });
+    }
+
     // 2. Check if user already exists
     const existingUser = await User.findOne({ email });
 

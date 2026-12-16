@@ -1,264 +1,184 @@
 import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "./AdminDashboard.css";
-import { Link } from "react-router-dom";
 
-function AdminDashboard() {
-  const [organizations, setOrganizations] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [processingId, setProcessingId] = useState("");
+const shelterStates = ["pending", "approved", "rejected"];
+const animalStates = ["available", "adopted", "pending"];
+const date = value => value ? new Date(value).toLocaleDateString("en-IN", {
+  day: "numeric", month: "short", year: "numeric",
+}) : "Not recorded";
 
-  const fetchOrganizations = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("Please login as an admin.");
-      }
-
-      const response = await fetch(
-        "http://localhost:5000/api/organizations/pending",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to fetch organizations"
-        );
-      }
-
-      setOrganizations(data.organizations || []);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchOrganizations();
-  }, []);
-
-  const handleAction = async (id, action) => {
-    try {
-      setProcessingId(id);
-      setError("");
-
-      const token = localStorage.getItem("token");
-
-      const response = await fetch(
-        `http://localhost:5000/api/organizations/${id}/${action}`,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || `Failed to ${action} organization`
-        );
-      }
-
-      setOrganizations((previous) =>
-        previous.filter((organization) => organization._id !== id)
-      );
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setProcessingId("");
-    }
-  };
-
-  return (
-    <div className="admin-dashboard">
-      <Navbar />
-
-      <main className="admin-dashboard-container">
-        <Link to="/" className="admin-back-link">
-          <span className="admin-back-arrow">←</span>
-          <span>Back to Home</span>
-        </Link>
-        <header className="admin-dashboard-header">
-          <div>
-            <span>ADMINISTRATION</span>
-            <h1>Organization Approvals</h1>
-            <p>
-              Review shelter registrations and help keep PawConnect
-              a trusted adoption platform.
-            </p>
-          </div>
-
-          <div className="admin-header-icon">🛡️</div>
-        </header>
-
-        <section className="admin-stats">
-          <article className="admin-stat-card">
-            <div className="admin-stat-icon">🏢</div>
-            <div>
-              <h3>{organizations.length}</h3>
-              <p>Pending Approvals</p>
-            </div>
-          </article>
-
-          <article className="admin-stat-card">
-            <div className="admin-stat-icon">🔍</div>
-            <div>
-              <h3>{loading ? "..." : "Review"}</h3>
-              <p>Verification Queue</p>
-            </div>
-          </article>
-
-          <article className="admin-stat-card">
-            <div className="admin-stat-icon">🐾</div>
-            <div>
-              <h3>PawConnect</h3>
-              <p>Animal Adoption Platform</p>
-            </div>
-          </article>
-        </section>
-
-        {error && (
-          <div className="admin-error">
-            <span>{error}</span>
-            <button onClick={fetchOrganizations}>
-              Retry
-            </button>
-          </div>
-        )}
-
-        <section className="admin-organizations-section">
-          <div className="admin-section-header">
-            <div>
-              <h2>Pending Organizations</h2>
-              <p>
-                Verify the details before approving a shelter.
-              </p>
-            </div>
-
-            <span className="admin-pending-count">
-              {organizations.length} Pending
-            </span>
-          </div>
-
-          {loading && (
-            <div className="admin-empty">
-              Loading organization requests...
-            </div>
-          )}
-
-          {!loading && !error && organizations.length === 0 && (
-            <div className="admin-empty">
-              <div className="admin-empty-icon">✓</div>
-              <h3>All caught up!</h3>
-              <p>
-                There are no pending shelter applications right now.
-              </p>
-              <button
-                className="admin-refresh-btn"
-                onClick={fetchOrganizations}
-              >
-                Refresh Requests
-              </button>
-            </div>
-          )}
-
-          {!loading && organizations.length > 0 && (
-            <div className="organization-list">
-              {organizations.map((organization) => (
-                <article
-                  className="organization-card"
-                  key={organization._id}
-                >
-                  <div className="organization-card-header">
-                    <div className="organization-avatar">🏠</div>
-
-                    <div className="organization-title">
-                      <h2>{organization.name}</h2>
-                      <span className="pending-status">
-                        Pending Verification
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="organization-details">
-                    <p>
-                      <strong>Email</strong>
-                      <span>{organization.email}</span>
-                    </p>
-
-                    <p>
-                      <strong>Address</strong>
-                      <span>{organization.address}</span>
-                    </p>
-
-                    {organization.phone && (
-                      <p>
-                        <strong>Phone</strong>
-                        <span>{organization.phone}</span>
-                      </p>
-                    )}
-
-                    {organization.registrationNumber && (
-                      <p>
-                        <strong>Registration No.</strong>
-                        <span>{organization.registrationNumber}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {organization.description && (
-                    <div className="organization-description">
-                      <strong>About Organization</strong>
-                      <p>{organization.description}</p>
-                    </div>
-                  )}
-
-                  <div className="organization-actions">
-                    <button
-                      className="approve-btn"
-                      disabled={processingId === organization._id}
-                      onClick={() =>
-                        handleAction(organization._id, "approve")
-                      }
-                    >
-                      {processingId === organization._id
-                        ? "Processing..."
-                        : "✓ Approve"}
-                    </button>
-
-                    <button
-                      className="reject-btn"
-                      disabled={processingId === organization._id}
-                      onClick={() =>
-                        handleAction(organization._id, "reject")
-                      }
-                    >
-                      Reject
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
-  );
+async function request(path, options) {
+  const token = localStorage.getItem("token");
+  if (!token) throw new Error("Sign in as an administrator to continue.");
+  const response = await fetch("http://localhost:5000/api/organizations" + path, {
+    ...options, headers: { Authorization: "Bearer " + token },
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.message || "Could not load shelter data. Check the server.");
+  }
+  return response.json();
 }
 
-export default AdminDashboard;
+function Stats({ counts, states, label }) {
+  const total = states.reduce((n, key) => n + (counts[key] || 0), 0);
+  return <dl className="pc-stats">
+    {["total", ...states].map(key => <div key={key}>
+      <dt>{key === "total" ? label : key}</dt>
+      <dd>{key === "total" ? total : counts[key] || 0}</dd>
+    </div>)}
+  </dl>;
+}
+
+function AnimalCard({ animal: pet }) {
+  const [index, setIndex] = useState(0);
+  const image = pet.images?.[index];
+  return <article className="pc-card pc-pet">
+    {image ? <img loading="lazy" src={image} alt={pet.name} onError={() => setIndex(index + 1)} />
+      : <div className="pc-placeholder">No photo available</div>}
+    <div className="pc-body">
+      <div className="pc-row">
+        <h3>{pet.name}</h3>
+        <span className="pc-badge" data-state={pet.adoptionStatus}>{pet.adoptionStatus}</span>
+      </div>
+      <p>{pet.breed || pet.species} · {pet.age} {pet.age === 1 ? "year" : "years"} · {pet.gender}</p>
+      <details>
+        <summary>View details</summary>
+        <p>{pet.species} · {pet.location || "Location not listed"}</p>
+        <p>{pet.description || "No description provided."}</p>
+        <p>Listed on {date(pet.createdAt)}</p>
+        {pet.adoptionStatus === "adopted" && (
+          pet.approvals.length ? pet.approvals.map(record =>
+            <section className="pc-record" key={record._id}>
+              <h4>Adoption approved · {date(record.reviewedAt)}</h4>
+              <p>{record.applicant?.name || "Adopter unavailable"}</p>
+              <p>{record.applicant?.email}</p>
+              <strong>Application message</strong>
+              <p>{record.message}</p>
+            </section>
+          ) : <p>No approved application on file.</p>
+        )}
+        <Link to={"/animals/" + pet._id}>Open full gallery →</Link>
+      </details>
+    </div>
+  </article>;
+}
+
+function Workspace({ id }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request(id ? "/shelters/" + id : "", { signal: controller.signal })
+      .then(setData)
+      .catch(err => { if (!controller.signal.aborted) setError(err.message); });
+    return () => controller.abort();
+  }, [id]);
+
+  async function decide(shelter, action) {
+    setBusy(shelter._id);
+    setNotice("");
+    setError("");
+    try {
+      const { organization } = await request("/" + shelter._id + "/" + action, { method: "PUT" });
+      const verificationStatus = organization.verificationStatus;
+      const update = item => item._id === shelter._id ? { ...item, verificationStatus } : item;
+      setData(previous => id ? { ...previous, shelter: update(previous.shelter) }
+        : { shelters: previous.shelters.map(update) });
+      setNotice(shelter.name + " is now " + verificationStatus + ".");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  if (!data) return error ? <div role="alert">{error} <button onClick={() => window.location.reload()}>Retry</button></div>
+    : <p role="status">Loading shelter records…</p>;
+
+  const items = id ? data.animals : data.shelters;
+  const states = id ? animalStates : shelterStates;
+  const status = item => id ? item.adoptionStatus : item.verificationStatus;
+  const counts = {};
+  const totals = {};
+  for (const item of items) {
+    counts[status(item)] = (counts[status(item)] || 0) + 1;
+    if (!id) for (const key of animalStates) totals[key] = (totals[key] || 0) + (item.counts[key] || 0);
+  }
+  const matches = items.filter(item =>
+    (filter === "all" || status(item) === filter) &&
+    [item.name, item.address, item.breed, item.location, item.species].join(" ")
+      .toLowerCase().includes(search.trim().toLowerCase())
+  );
+
+  function shelterCard(item) {
+    return <article className="pc-card pc-body" key={item._id}>
+      <div className="pc-row">
+        <h3>{id ? "Shelter profile" : item.name}</h3>
+        <span className="pc-badge" data-state={item.verificationStatus}>{item.verificationStatus}</span>
+      </div>
+      <p>{item.address}</p>
+      {id ? <>
+        <dl className="pc-contact">
+          <div><dt>Email</dt><dd>{item.email}</dd></div>
+          <div><dt>Phone</dt><dd>{item.phone || "Not provided"}</dd></div>
+          <div><dt>Registration no.</dt><dd>{item.registrationNumber || "Not provided"}</dd></div>
+          <div><dt>Joined PawConnect</dt><dd>{date(item.createdAt)}</dd></div>
+        </dl>
+        <p>{item.description || "No shelter description provided."}</p>
+      </> : <Stats states={animalStates} counts={item.counts} label="Animals" />}
+      <div className="pc-actions">
+        {!id && <Link to={"/admin/shelters/" + item._id}>View details →</Link>}
+        {item.verificationStatus === "pending" && ["approve", "reject"].map(action =>
+          <button key={action} disabled={!!busy} data-action={action}
+            onClick={() => decide(item, action)}>{action}</button>)}
+        {busy === item._id && <span role="status">Saving…</span>}
+      </div>
+    </article>;
+  }
+
+  return <>
+    <div className="pc-row">
+      <h1>{id ? data.shelter.name : "Shelter management"}</h1>
+      <button disabled={!!busy} onClick={() => window.location.reload()}>Refresh</button>
+    </div>
+    {error && <p role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {id && shelterCard(data.shelter)}
+    <Stats counts={counts} states={states} label={id ? "Animals" : "Shelters"} />
+    {!id && <Stats counts={totals} states={animalStates} label="Animals" />}
+    <div className="pc-row pc-toolbar">
+      <h2>{id ? "Animal listings" : "Shelter directory"} ({matches.length})</h2>
+      <input type="search" aria-label={id ? "Search animals" : "Search shelters"}
+        placeholder={id ? "Search by name, breed or location" : "Search by name or address"}
+        value={search} onChange={e => setSearch(e.target.value)} />
+    </div>
+    <div className="pc-actions">
+      {["all", ...states].map(key => <button key={key} aria-pressed={filter === key}
+        onClick={() => setFilter(key)}>{key} ({key === "all" ? items.length : counts[key] || 0})</button>)}
+    </div>
+    <div className={"pc-grid" + (id ? " pc-listings" : "")}>
+      {id ? matches.map(item => <AnimalCard key={item._id} animal={item} />) : matches.map(shelterCard)}
+    </div>
+    {!matches.length && <p role="status">{items.length ? "No matches. Try another filter or search." :
+      id ? "This shelter has no animal listings yet." : "No shelters registered yet."}</p>}
+  </>;
+}
+
+export default function AdminDashboard() {
+  const { id } = useParams();
+  return <div className="admin-dashboard">
+    <Navbar />
+    <main className="pc-admin">
+      <Link to={id ? "/admin/dashboard" : "/"}>← {id ? "All shelters" : "Home"}</Link>
+      <Workspace key={id || "directory"} id={id} />
+    </main>
+  </div>;
+}

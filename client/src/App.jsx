@@ -28,6 +28,7 @@ function App() {
         <Route path="/shelter/dashboard" element={<ShelterDashboard />} /> 
         <Route path="/shelter/animals" element={<ShelterAnimals />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/shelters/:id" element={<AdminDashboard />} />
       </Routes>
     </BrowserRouter>
   );
