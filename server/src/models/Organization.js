@@ -31,6 +31,9 @@ const organizationSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // MongoDB coordinates are stored in longitude, latitude order.
+    rescuePoint: { type: [Number], default: undefined, select: false },
+
     registrationNumber: {
       type: String,
       trim: true,
@@ -53,4 +56,5 @@ const organizationSchema = new mongoose.Schema(
   }
 );
 
+organizationSchema.index({ rescuePoint: "2dsphere" });
 module.exports = mongoose.model("Organization", organizationSchema);

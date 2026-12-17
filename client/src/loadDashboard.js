@@ -2,7 +2,7 @@
 export async function loadDashboard(path, signal) {
   const token = localStorage.getItem("token");
   if (!token) throw new Error("Please sign in to continue.");
-  const response = await fetch("http://localhost:5000/api/" + path, {
+  const response = await fetch("/api/" + path, {
     signal,
     headers: { Authorization: "Bearer " + token },
   });

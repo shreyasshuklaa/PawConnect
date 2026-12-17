@@ -35,7 +35,7 @@ function ShelterApplications() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/adoptions/${applicationId}/${action}`,
+        `/api/adoptions/${applicationId}/${action}`,
         {
           method: "PATCH",
           headers: {

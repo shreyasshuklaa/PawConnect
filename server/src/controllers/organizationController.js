@@ -64,7 +64,7 @@ const getMyOrganization = async (req, res) => {
   try {
     const organization = await Organization.findOne({
       owner: req.user.userId,
-    });
+    }).select("+rescuePoint");
 
     if (!organization) {
       return res.status(404).json({

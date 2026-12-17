@@ -58,7 +58,7 @@ function ShelterDashboard() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5000/api/organizations",
+        "/api/organizations",
         {
           method: "POST",
           headers: {
@@ -258,6 +258,13 @@ function ShelterDashboard() {
                 </span>
               </p>
 
+              {organization.verificationStatus === "approved" && !organization.rescuePoint?.length && (
+                <p className="rescue-setup">
+                  Nearby rescue alerts are paused.{" "}
+                  <Link to="/shelter/rescues">Set your shelter location →</Link>
+                </p>
+              )}
+
               {organization.verificationStatus === "pending" && (
                 <p>
                   Your organization is waiting for admin approval.
@@ -274,6 +281,11 @@ function ShelterDashboard() {
 
             {organization.verificationStatus === "approved" && (
               <div className="shelter-dashboard-grid">
+                <Link to="/shelter/rescues" className="dashboard-card">
+                  <div className="dashboard-icon">✚</div>
+                  <h2>Rescue dashboard</h2>
+                  <p>Set your shelter location for nearby alerts, manage requests and confirm rescues.</p>
+                </Link>
                 <Link
                   to="/shelter/animals"
                   className="dashboard-card"

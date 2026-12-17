@@ -116,7 +116,7 @@ function ShelterAnimals() {
       }
 
       const response = await fetch(
-        "http://localhost:5000/api/animals",
+        "/api/animals",
         {
           method: "POST",
 
@@ -212,7 +212,7 @@ function ShelterAnimals() {
       ];
 
       const response = await fetch(
-        `http://localhost:5000/api/animals/${animal._id}`,
+        `/api/animals/${animal._id}`,
         {
           method: "PUT",
 

@@ -26,6 +26,10 @@ const userSchema = new mongoose.Schema(
   ]
 },
 
+    sessionVersion: { type: Number, default: 0 },
+    resetDigest: { type: String, select: false },
+    resetExpires: { type: Date, select: false },
+
     phone: {
       type: String,
       trim: true,

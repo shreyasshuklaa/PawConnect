@@ -1,6 +1,9 @@
 const jwt = require("jsonwebtoken");
 
-const protect = (req, res, next) => {
+const User = require("../models/User");
+
+const protect = async (req, res, next) => {
+  let decoded;
   try {
     // 1. Get token from request header
     const authHeader = req.headers.authorization;
@@ -15,18 +18,24 @@ const protect = (req, res, next) => {
     const token = authHeader.split(" ")[1];
 
     // 3. Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // 4. Store user information in request
-    req.user = decoded;
-
-    // 5. Continue to next middleware/route
-    next();
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
   } catch (error) {
     return res.status(401).json({
       message: "Not authorized, invalid token",
     });
   }
+
+  try {
+    const user = await User.findById(decoded.userId).select("role sessionVersion").lean();
+    // Accounts and tokens created before password changes used version zero.
+    if (!user || (user.sessionVersion ?? 0) !== (decoded.sessionVersion ?? 0)) {
+      return res.status(401).json({ message: "Session expired. Please sign in again." });
+    }
+    req.user = { ...decoded, role: user.role };
+  } catch {
+    return res.status(503).json({ message: "Unable to verify your account. Please retry." });
+  }
+  next();
 };
 
 module.exports = protect;

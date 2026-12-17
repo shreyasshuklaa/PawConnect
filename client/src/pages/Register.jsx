@@ -44,7 +44,7 @@ function Register() {
       // 1. CREATE USER
       // =========================
       const registerResponse = await fetch(
-        "http://localhost:5000/api/auth/register",
+        "/api/auth/register",
         {
           method: "POST",
           headers: {
@@ -73,7 +73,7 @@ function Register() {
       // =========================
       if (formData.role === "shelter") {
         const loginResponse = await fetch(
-          "http://localhost:5000/api/auth/login",
+          "/api/auth/login",
           {
             method: "POST",
             headers: {
@@ -100,7 +100,7 @@ function Register() {
         // 3. CREATE ORGANIZATION
         // =========================
         const organizationResponse = await fetch(
-          "http://localhost:5000/api/organizations",
+          "/api/organizations",
           {
             method: "POST",
             headers: {

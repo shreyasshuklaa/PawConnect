@@ -1,0 +1,62 @@
+.adoption-track {
+  list-style: none;
+  display: flex;
+  padding: 22px 0;
+  margin: 20px 0;
+  border-block: 1px solid var(--line);
+  color: var(--ink);
+}
+.adoption-track li {
+  position: relative;
+  flex: 1;
+  text-align: center;
+}
+.adoption-track li + li::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  right: 50%;
+  top: 17px;
+  height: 3px;
+  background: #25865c;
+}
+.adoption-track li:is([data-step=current],[data-step=future],[data-step=cancelled])::before {
+  background: var(--line);
+}
+.adoption-track li > span {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  color: white;
+  background: #18744e;
+  font: bold 20px/1 system-ui;
+}
+.adoption-track [data-step=current] > span { background: var(--action); box-shadow: 0 0 0 5px #e85d0420; }
+.adoption-track [data-step=rejected] > span { background: #ae302d; }
+.adoption-track :is([data-step=future],[data-step=cancelled]) > span { background: var(--line); color: var(--ink); }
+.adoption-track small { display: block; margin-top: 5px; color: var(--muted, #67564e); }
+.track-refresh {
+  margin-top: 14px;
+  background: var(--action);
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 680px) {
+  .adoption-track { flex-direction: column; gap: 24px; }
+  .adoption-track li { display: flex; align-items: center; gap: 14px; text-align: left; }
+  .adoption-track li > span { margin: 0; flex: none; }
+  .adoption-track li + li::before { left: 17px; top: -36px; height: 60px; width: 3px; }
+}
+@media (min-width: 1101px) and (max-width: 1380px) {
+  #root .navbar:has(.password-link) { padding-inline: 2%; gap: 6px; }
+  .navbar:has(.password-link) .navbar-links :is(a,button) { font-size: 14px; padding-inline: 8px; }
+}

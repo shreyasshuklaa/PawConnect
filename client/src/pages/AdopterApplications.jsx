@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadDashboard } from "../loadDashboard";
 import Navbar from "../components/Navbar";
+import ApplicationTimeline from "../components/ApplicationTimeline";
 import BackButton from "../components/BackButton";
 import "./AdopterApplications.css";
 
@@ -44,6 +45,10 @@ function AdopterApplications() {
           <p>
             Track the status of your pet adoption applications.
           </p>
+          <button className="track-refresh" disabled={loading} onClick={() => {
+            setLoading(true);
+            fetchApplications();
+          }}>{loading ? "Checking…" : "Refresh status"}</button>
         </div>
 
         {loading && (
@@ -97,6 +102,7 @@ function AdopterApplications() {
                     </span>
                   </div>
 
+                  <ApplicationTimeline application={application} />
                   <div className="organization-info">
                     <h3>Organization</h3>
 

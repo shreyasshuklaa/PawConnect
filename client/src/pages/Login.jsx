@@ -21,7 +21,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        "/api/auth/login",
         {
           method: "POST",
           headers: {
@@ -106,6 +106,8 @@ function Login() {
                 required
               />
             </div>
+
+            <Link className="recovery-link" to="/forgot-password">Forgot password?</Link>
 
             {error && (
               <div className="error-message">

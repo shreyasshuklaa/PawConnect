@@ -28,7 +28,7 @@ function AnimalDetails() {
         setFailedImages([]);
 
         const response = await fetch(
-          `http://localhost:5000/api/animals/${id}`,
+          `/api/animals/${id}`,
           {
             signal: controller.signal,
           }

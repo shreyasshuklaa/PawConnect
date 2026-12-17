@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import RescueBoard from "../components/RescueBoard";
 import { notify } from "../notify";
 import "./AdminDashboard.css";
 
@@ -13,7 +14,7 @@ const date = value => value ? new Date(value).toLocaleDateString("en-IN", {
 async function request(path, options) {
   const token = localStorage.getItem("token");
   if (!token) throw new Error("Sign in as an administrator to continue.");
-  const response = await fetch("http://localhost:5000/api/organizations" + path, {
+  const response = await fetch("/api/organizations" + path, {
     ...options, headers: { Authorization: "Bearer " + token },
   });
   if (!response.ok) {
@@ -67,11 +68,11 @@ function AnimalCard({ animal: pet }) {
   </article>;
 }
 
-function Workspace({ id }) {
+function Workspace({ id, initialFilter }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(initialFilter);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -90,6 +91,7 @@ function Workspace({ id }) {
     try {
       const { organization } = await request("/" + shelter._id + "/" + action, { method: "PUT" });
       const verificationStatus = organization.verificationStatus;
+      window.dispatchEvent(new Event("paw:alerts"));
       const update = item => item._id === shelter._id ? { ...item, verificationStatus } : item;
       setData(previous => id ? { ...previous, shelter: update(previous.shelter) }
         : { shelters: previous.shelters.map(update) });
@@ -155,6 +157,7 @@ function Workspace({ id }) {
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {id && shelterCard(data.shelter)}
+    {id && <RescueBoard shelterId={id} />}
     <Stats counts={counts} states={states} label={id ? "Animals" : "Shelters"} />
     {!id && <Stats counts={totals} states={animalStates} label="Animals" />}
     <div className="pc-row pc-toolbar">
@@ -177,11 +180,13 @@ function Workspace({ id }) {
 
 export default function AdminDashboard() {
   const { id } = useParams();
+  const location = useLocation();
+  const pending = !id && new URLSearchParams(location.search).get("status") === "pending";
   return <div className="admin-dashboard">
     <Navbar />
     <main className="pc-admin">
       <Link to={id ? "/admin/dashboard" : "/"}>← {id ? "All shelters" : "Home"}</Link>
-      <Workspace key={id || "directory"} id={id} />
+      <Workspace key={location.key} id={id} initialFilter={pending ? "pending" : "all"} />
     </main>
   </div>;
 }

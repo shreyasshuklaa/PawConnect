@@ -3,6 +3,7 @@ import "./Navbar.css";
 import { useRef, useState } from "react";
 import { useFavorites } from "../favorites";
 import { notify } from "../notify";
+import AlertBell from "./AlertBell";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -48,6 +49,7 @@ function Navbar() {
         PawConnect
       </Link>
 
+      {token && ["admin", "shelter"].includes(user?.role) && <AlertBell role={user.role} />}
       <button className="nav-icon theme-switch" onClick={switchTheme}
         aria-label={dark ? "Use light mode" : "Use dark mode"} title={dark ? "Light mode" : "Dark mode"}>
         <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" aria-hidden="true">
@@ -102,6 +104,7 @@ function Navbar() {
           <NavLink to="/admin/dashboard">Admin Dashboard</NavLink>
         )}
         <NavLink to="/favorites">♡ Favourites ({count})</NavLink>
+        {token && <NavLink className="password-link" to="/change-password">Change Password</NavLink>}
         {token && (
           <button type="button" onClick={handleLogout} className="logout-btn">
             Logout

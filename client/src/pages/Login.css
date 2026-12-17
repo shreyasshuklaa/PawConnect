@@ -1,3 +1,19 @@
+.auth-card .recovery-link {
+  display: block;
+  width: fit-content;
+  margin: 12px 0 16px auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--action);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+[data-theme=dark] .auth-card .recovery-link { color: var(--accent); }
+.auth-card small { display: block; margin-top: 8px; line-height: 1.5; }
+
 .auth-page {
   min-height: calc(100vh - 70px);
   display: flex;

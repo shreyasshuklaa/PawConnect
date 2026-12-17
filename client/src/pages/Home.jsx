@@ -27,7 +27,7 @@ function Home() {
         setError("");
 
         const response = await fetch(
-          "http://localhost:5000/api/animals?adoptionStatus=available&limit=3&page=1",
+          "/api/animals?adoptionStatus=available&limit=3&page=1",
           {
             signal: controller.signal,
           }
@@ -105,6 +105,12 @@ function Home() {
             </Link>
 
           </div>
+
+          <Link to="/report-rescue" className="rescue-entry">
+            <span aria-hidden="true">✚</span>
+            <span>Report an injured animal <small>Photo &amp; location · No login needed</small></span>
+            <span aria-hidden="true">→</span>
+          </Link>
 
           <div className="hero-trust">
 

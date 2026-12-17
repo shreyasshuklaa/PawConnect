@@ -16,7 +16,7 @@ function SavedPets({ ids }) {
       for (let start = 0; start < ids.length && !signal.aborted; start += 6) {
         const results = await Promise.all(ids.slice(start, start + 6).map(async id => {
           try {
-            const response = await fetch("http://localhost:5000/api/animals/" + id, { signal });
+            const response = await fetch("/api/animals/" + id, { signal });
             if (response.status === 404) return [id, { missing: true }];
             if (!response.ok) throw new Error();
             return [id, (await response.json()).animal];

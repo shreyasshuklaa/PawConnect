@@ -63,7 +63,7 @@ function Results({ appliedFilters, page, setParams }) {
         params.append("limit", 12);
 
         const response = await fetch(
-          `http://localhost:5000/api/animals?${params.toString()}`,
+          `/api/animals?${params.toString()}`,
           {
             signal: controller.signal,
           }

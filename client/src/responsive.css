@@ -1,0 +1,161 @@
+/* Shared viewport rules for public, account and management screens. */
+:root {
+  --gutter: clamp(16px, 4vw, 56px);
+  --space: clamp(16px, 2vw, 28px);
+  --safe-start: max(var(--gutter), env(safe-area-inset-left));
+  --safe-end: max(var(--gutter), env(safe-area-inset-right));
+}
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+#root { overflow-wrap: anywhere; }
+#root :where(input, textarea, select, fieldset, .form-group, .register-form-group,
+  .organization-form-group, .pet-tile, .pc-card, .rescue-panel, .dashboard-card,
+  .animal-card-content, .auth-card, .register-card, .details-content, .rescue-case > *) {
+  min-width: 0;
+  max-width: 100%;
+}
+#root :is(input:not([type=checkbox],[type=radio]), textarea, select) { font-size: 16px; }
+#root :is(textarea, input, select, button, a) { scroll-margin-block: 16px; }
+#root textarea { resize: vertical; }
+#root :is(a,button,summary) { touch-action: manipulation; }
+#root :is(.hero,.animals-header,.featured-pets,.animals-list,.animal-search-section,.how-it-works,
+  .shelter-section,.about-section,.stats-section,.footer-container,.footer-bottom) {
+  padding-inline: max(var(--safe-start), (100% - 1160px)/2) max(var(--safe-end), (100% - 1160px)/2);
+}
+#root .navbar {
+  padding-inline: max(var(--safe-start), (100% - 1320px)/2) max(var(--safe-end), (100% - 1320px)/2);
+  padding-top: max(14px, env(safe-area-inset-top));
+  padding-bottom: 14px;
+}
+#root .navbar-logo { flex: none; }
+#root :is(.navbar-links,.base-line,.pc-row,.application-card-top,.application-top,.animals-section-header) { flex-wrap: wrap; }
+#root :is(.auth-page,.register-page,.adoption-container,.shelter-animals-container,
+  .shelter-dashboard-container,.adopter-applications-container,.shelter-applications-container) {
+  padding-inline: var(--safe-start) var(--safe-end);
+}
+#root :is(.rescue-wrap,.pc-admin,.animal-details,.discovery) {
+  width: calc(100% - var(--safe-start) - var(--safe-end));
+}
+#root .pc-admin { max-width: 1120px; }
+#root .animal-details { max-width: 1100px; }
+#root :is(.pet-grid,.animal-grid,.shelter-dashboard-grid,.steps-container) { gap: var(--space); }
+#root :is(.pet-grid,.animal-grid,.steps-container,.shelter-dashboard-grid) {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+#root .animal-search { grid-template-columns: minmax(180px,2fr) repeat(2,minmax(126px,1fr)) auto auto; }
+#root :is(.animals-pagination,.application-actions,.organization-actions,.hero-buttons,.pet-photo-actions) { flex-wrap: wrap; }
+#root .paw-toast { bottom: max(22px, env(safe-area-inset-bottom)); }
+#root .pet-tile img { object-position: center; }
+#root .rescue-entry { max-width: 100%; }
+
+/* Camera viewfinder and photo review share the same aspect constraints. */
+.live-capture {
+  padding: clamp(12px,2vw,20px);
+  border-radius: 18px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  margin: 16px 0;
+}
+.live-capture strong { display: block; font-size: 18px; }
+.live-capture p, .capture-details p { font-size: 15px; margin: 8px 0 12px; }
+#root .live-capture :is(video:not([hidden]),img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(55vh,480px);
+  max-height: min(55dvh,480px);
+  border-radius: 12px;
+  object-fit: contain;
+  background: #201a16;
+  margin-block: 12px;
+}
+.live-capture video[hidden] { display: none; }
+.camera-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+#root .camera-controls button { width: auto; flex: 1 1 118px; min-height: 46px; margin: 0; padding: 10px; }
+#root .camera-controls button:first-child:not(:only-child),
+#root .camera-controls button:only-child { background: var(--action); color: white; }
+.capture-details { padding: 12px; background: var(--panel,white); border: 1px solid var(--line); border-radius: 12px; margin: 12px 0; }
+#root .live-capture [role=alert] { color: #a42c20; font-weight: 600; }
+[data-theme=dark] #root .live-capture [role=alert] { color: #ffb89f; }
+@media (max-width: 1340px) {
+  #root .navbar:has(.password-link) { gap: 8px; padding-inline: 2.5%; }
+  #root .navbar:has(.password-link) .navbar-links :is(a,button) { padding-inline: 8px; font-size: 14px; }
+}
+@media (max-width: 1199px) {
+  #root .navbar, #root .navbar:has(.password-link) {
+    flex-flow: row wrap;
+    gap: 8px;
+    padding-inline: var(--safe-start) var(--safe-end);
+  }
+  .theme-switch { order: 0; margin-left: auto; }
+  .nav-menu { display: grid; }
+  #root .navbar-links[data-open=false] { display: none; }
+  #root .navbar-links[data-open=true] {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    width: 100%;
+    gap: 6px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  #root .navbar-links :is(a,button) { min-height: 46px; text-align: center; }
+}
+@media (max-width: 960px) {
+  #root :is(.pet-grid,.animal-grid,.shelter-dashboard-grid,.footer-container) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .shelter-dashboard-grid .dashboard-card:first-child { grid-column: 1/-1; }
+  #root .animal-search { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #root .animal-search input { grid-column: 1/-1; }
+  #root .steps-container { grid-template-columns: repeat(auto-fit,minmax(min(215px,100%),1fr)); }
+  #root .step-card { padding: 24px 16px; }
+  #root :is(.shelter-visual,.about-visual) { max-width: 100%; }
+  #root .animal-details { max-width: 720px; }
+  #root :is(.shelter-animals-list,.add-animal-form,.organization-registration form) { gap: 16px; }
+  .shelter-animal-card img { max-width: 100%; }
+}
+@media (max-width: 680px) {
+  #root :is(.pet-grid,.animal-grid,.steps-container,.shelter-dashboard-grid,.footer-container,
+    .shelter-animals-list,.add-animal-form,.organization-registration form,.rescue-case) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #root .full-width { grid-column: 1/-1; }
+  #root :is(.auth-card,.register-card,.organization-status-card,.organization-registration,
+    .add-animal-section,.adoption-card,.shelter-animal-card,.dashboard-card,.pc-card.pc-body) { padding: 20px; }
+  #root :is(.animals-header,.featured-pets,.how-it-works,.animals-list,.shelter-section,.about-section,.final-cta) {
+    padding-block: 38px;
+  }
+  #root :is(.auth-page,.register-page,.adoption-container,.shelter-dashboard-container,
+    .shelter-applications-container,.adopter-applications-container,.shelter-animals-container,.rescue-wrap,.pc-admin) {
+    padding-block: 24px max(44px,env(safe-area-inset-bottom));
+  }
+  #root :is(.auth-page,.register-page) { align-items: flex-start; }
+  #root .hero { padding-block: 32px; }
+  #root .hero-content h1 { font-size: clamp(36px,10vw,54px); }
+  #root .hero-content p { margin: 16px auto 20px; line-height: 1.55; }
+  #root :is(.featured-pets,.section-heading,.about-content,.shelter-content,.final-cta,.animals-list-header) h2 {
+    font-size: clamp(26px,7vw,34px);
+  }
+  #root .hero-buttons { gap: 10px; }
+  #root .hero-buttons a { padding: 13px 14px; text-align: center; flex: 1 1 auto; }
+  #root .hero-trust { gap: 6px 14px; margin-top: 18px; }
+  #root .hero-trust span { font-size: 13px; }
+  #root .rescue-entry { gap: 10px; padding: 12px; }
+  #root .stats-section { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  #root .pet-image { height: clamp(212px,60vw,330px); }
+  #root :is(.animals-list-header,.application-top,.application-card-top,.animals-section-header) {
+    align-items: flex-start; flex-direction: column; gap: 12px;
+  }
+  #root .animal-search :is(button,select) { padding-inline: 8px; font-size: 16px; }
+  #root .animals-pagination { gap: 10px; }
+  #root .animals-pagination button { padding: 12px; }
+  #root .rescue-panel { padding: 16px; }
+  .pc-admin .pc-actions button, .rescue-actions button { min-height: 44px; }
+  .pc-admin .pc-toolbar input { width: 100%; }
+}
+@media (max-width: 420px) {
+  #root .navbar-links[data-open=true] { grid-template-columns: minmax(0,1fr); }
+  #root .navbar, #root .navbar:has(.password-link) { gap: 5px; padding-inline: 10px; }
+  #root .navbar-logo { font-size: 18px; gap: 5px; }
+  #root .navbar-logo svg { width: 30px; height: 30px; }
+  #root .nav-icon, .alert-bell { width: 40px; height: 40px; }
+}

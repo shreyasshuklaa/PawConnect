@@ -12,6 +12,8 @@ const app = express();
 connectDB();
 
 app.use(cors());
+// Keep the larger photo payload limit specific to rescue reports.
+app.use("/api/rescues", require("./routes/rescueRoutes"));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
